@@ -1,0 +1,13 @@
+.env
+.venv/
+.venv_marss2l/
+chronos-bolt-small/
+MARS-S2L/
+_marss2l_pkg/
+backup_vayunetra_v1/
+__pycache__/
+*.pyc
+.pytest_cache/
+cache/
+*.csv
+.DS_Store

@@ -1,0 +1,21 @@
+{
+  "slug": "6_no_plume_United_Arab_Emirates_ARE_f5neiweem",
+  "id_loc_image": "c059edc7-1258-4aae-99f2-ce58ddf64294",
+  "location_name": "ARE_f5neiweem",
+  "country": "United Arab Emirates",
+  "sector": "Oil and Gas",
+  "satellite": "S2B",
+  "tile": "S2B_MSIL1C_20241029T064919_N0511_R020_T40RCP_20241029T083718",
+  "tile_date": "2024-10-29 06:49:19+00:00",
+  "lat": 25.3263539109,
+  "lon": 55.6576385082,
+  "isplume": false,
+  "ch4_fluxrate": 0.0,
+  "wind_u": 3.4248934768,
+  "wind_v": 0.5613552002,
+  "percentage_clear": 100.0,
+  "current_tif": "demo_samples/6_no_plume_United_Arab_Emirates_ARE_f5neiweem/current.tif",
+  "background_tif": "demo_samples/6_no_plume_United_Arab_Emirates_ARE_f5neiweem/background.tif",
+  "cloudmask_tif": "demo_samples/6_no_plume_United_Arab_Emirates_ARE_f5neiweem/cloudmask.tif",
+  "ground_truth_tif": "demo_samples/6_no_plume_United_Arab_Emirates_ARE_f5neiweem/ground_truth.tif"
+}

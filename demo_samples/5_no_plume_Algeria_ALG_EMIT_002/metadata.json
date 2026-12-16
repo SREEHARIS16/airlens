@@ -1,0 +1,21 @@
+{
+  "slug": "5_no_plume_Algeria_ALG_EMIT_002",
+  "id_loc_image": "16424cfe-94a5-4176-aa63-2c8a2ab2d1a1",
+  "location_name": "ALG_EMIT_002",
+  "country": "Algeria",
+  "sector": "Oil and Gas",
+  "satellite": "S2B",
+  "tile": "S2B_MSIL1C_20240926T100029_N0511_R122_T32RNR_20240926T123754",
+  "tile_date": "2024-09-26 10:00:29+00:00",
+  "lat": 27.4230700779,
+  "lon": 9.6449661255,
+  "isplume": false,
+  "ch4_fluxrate": 0.0,
+  "wind_u": -3.3032565964,
+  "wind_v": 1.8980412699,
+  "percentage_clear": 100.0,
+  "current_tif": "demo_samples/5_no_plume_Algeria_ALG_EMIT_002/current.tif",
+  "background_tif": "demo_samples/5_no_plume_Algeria_ALG_EMIT_002/background.tif",
+  "cloudmask_tif": "demo_samples/5_no_plume_Algeria_ALG_EMIT_002/cloudmask.tif",
+  "ground_truth_tif": "demo_samples/5_no_plume_Algeria_ALG_EMIT_002/ground_truth.tif"
+}

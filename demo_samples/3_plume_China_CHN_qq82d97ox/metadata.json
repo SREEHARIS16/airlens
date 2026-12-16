@@ -1,0 +1,21 @@
+{
+  "slug": "3_plume_China_CHN_qq82d97ox",
+  "id_loc_image": "06491efa-726a-4b2f-a771-7ab69e3241b1",
+  "location_name": "CHN_qq82d97ox",
+  "country": "China",
+  "sector": "Oil and Gas",
+  "satellite": "S2A",
+  "tile": "S2A_MSIL1C_20241120T032031_N0511_R118_T49SFV_20241120T051520",
+  "tile_date": "2024-11-20 03:20:31+00:00",
+  "lat": 35.8711767818,
+  "lon": 112.8924930096,
+  "isplume": true,
+  "ch4_fluxrate": 116233.2551907496,
+  "wind_u": 0.1265635473,
+  "wind_v": -4.0085193058,
+  "percentage_clear": 100.0,
+  "current_tif": "demo_samples/3_plume_China_CHN_qq82d97ox/current.tif",
+  "background_tif": "demo_samples/3_plume_China_CHN_qq82d97ox/background.tif",
+  "cloudmask_tif": "demo_samples/3_plume_China_CHN_qq82d97ox/cloudmask.tif",
+  "ground_truth_tif": "demo_samples/3_plume_China_CHN_qq82d97ox/ground_truth.tif"
+}

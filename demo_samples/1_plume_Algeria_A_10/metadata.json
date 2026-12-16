@@ -1,0 +1,21 @@
+{
+  "slug": "1_plume_Algeria_A_10",
+  "id_loc_image": "ea782bfb-21b6-46c5-a6ed-d3b8ef8815a0",
+  "location_name": "A_10",
+  "country": "Algeria",
+  "sector": "Oil and Gas",
+  "satellite": "S2A",
+  "tile": "S2A_MSIL1C_20240613T100031_N0510_R122_T32RNS_20240613T134114",
+  "tile_date": "2024-06-13 10:00:31+00:00",
+  "lat": 28.087894,
+  "lon": 9.783133,
+  "isplume": true,
+  "ch4_fluxrate": 7756.5000826227,
+  "wind_u": -1.8767714574,
+  "wind_v": 3.768559306,
+  "percentage_clear": 99.9117733556,
+  "current_tif": "demo_samples/1_plume_Algeria_A_10/current.tif",
+  "background_tif": "demo_samples/1_plume_Algeria_A_10/background.tif",
+  "cloudmask_tif": "demo_samples/1_plume_Algeria_A_10/cloudmask.tif",
+  "ground_truth_tif": "demo_samples/1_plume_Algeria_A_10/ground_truth.tif"
+}

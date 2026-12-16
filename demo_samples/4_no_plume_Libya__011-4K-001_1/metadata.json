@@ -1,0 +1,21 @@
+{
+  "slug": "4_no_plume_Libya__011-4K-001_1",
+  "id_loc_image": "b2fdc3f5-4476-4902-a4d1-58523e54dada",
+  "location_name": " 011-4K-001_1",
+  "country": "Libya",
+  "sector": "Oil and Gas",
+  "satellite": "S2B",
+  "tile": "S2B_MSIL1C_20241226T093319_N0511_R136_T33RYN_20241226T112459",
+  "tile_date": "2024-12-26 09:33:19+00:00",
+  "lat": 28.9490737033,
+  "lon": 17.3685693741,
+  "isplume": false,
+  "ch4_fluxrate": 0.0,
+  "wind_u": 9.1426391602,
+  "wind_v": -2.482208252,
+  "percentage_clear": 99.9485344574,
+  "current_tif": "demo_samples/4_no_plume_Libya__011-4K-001_1/current.tif",
+  "background_tif": "demo_samples/4_no_plume_Libya__011-4K-001_1/background.tif",
+  "cloudmask_tif": "demo_samples/4_no_plume_Libya__011-4K-001_1/cloudmask.tif",
+  "ground_truth_tif": "demo_samples/4_no_plume_Libya__011-4K-001_1/ground_truth.tif"
+}

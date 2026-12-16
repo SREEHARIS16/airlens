@@ -1,0 +1,9 @@
+chronos-forecasting==3.0.0
+torch==2.15.0
+pandas==3.1.2
+requests==2.34.2
+python-dotenv==1.2.4
+streamlit==1.68.0
+plotly==7.2.0
+earthengine-api==1.7.57
+pytest==9.2.0
