@@ -5,9 +5,16 @@
 [![Dashboard](https://img.shields.io/badge/UI-Starlette%20%2B%20Plotly-0284c7)](#4-dashboard-modules)
 [![License Data](https://img.shields.io/badge/MARS--S2L-CC%20BY--NC--SA%204.0-64748b)](#11-data--model-credits)
 
-## Problem
-Bengaluru's air monitors are sparse. VayuNetra estimates air quality between
-stations, forecasts PM for 48 hours and suggests actions.
+### Problem Statement — **HYPERLOCAL AIR QUALITY MONITORING, PREDICTION AND EARLY WARNING**
+
+Air pollution can vary sharply across neighbourhoods, busy roads, construction zones, and residential areas, yet official monitoring stations remain sparse—leaving communities blind to localized spikes and upcoming shifts. Understanding both current micro-level conditions and near-term trends is critical for helping residents and city planners take timely protective action before air quality deteriorates.
+
+### Solution — What We Implemented in VayuNetra
+
+1. **Hyperlocal Estimation & Hotspot Intelligence (`spatial.py`):** Estimates current and 48-hour PM2.5, PM10, and PM-based AQI across unmonitored Bengaluru neighbourhoods (*Indiranagar, Koramangala, Whitefield, Electronic City, HSR Layout, Malleswaram, Yelahanka*, or custom coordinates) via Inverse Distance Weighting (IDW), complete with nearest-monitor distance confidence badges, city-wide hotspot leaderboard, and monitoring blind-spot detection.
+2. **48-Hour Predictive Modeling & Downwind Dispersion (`predict.py`, `evaluate.py`, `weather.py`):** Runs local pretrained **Chronos-Bolt** (`0.1 / 0.5 / 0.9` quantiles) to forecast 48-hour PM2.5/PM10 and CPCB AQI, overlays **Open-Meteo** wind vectors, stagnation risk, and interactive `2–6h` downwind dispersion cones, and compares route exposure across travel corridors.
+3. **Actionable Early Warnings & Dual-Mode Advisories (`spatial.py`, `services/chatbot.py`):** Triggers threshold alerts when predicted AQI reaches `Poor` or worse, extracts the cleanest 3-hour outdoor window and worst hours to avoid for residents, surfaces 30-day rush-hour patterns for city planners, and provides a grounded **NVIDIA NIM AI Assistant** for instant neighbourhood queries.
+4. **Satellite Trace Gases, Methane Screening & Urban Cooling (`services/gases.py`, `services/methane.py`, `services/cooling.py`):** Extends monitoring from space with **Sentinel-5P** trace gas anomaly mapping (`NO2`, `CO`, `SO2`, `CH4`), **MARS-S2L** methane plume segmentation, and a 16-zone **Area Comfort Score** + Top 10 urban cooling & tree-planting candidate planner (`Landsat 8/9` + `Dynamic World` + `OSM Overpass` + `WorldPop`).
 
 ## Limitations
 - Areas without stations are distance-based estimates.
@@ -47,11 +54,9 @@ VayuNetra integrates **OpenAQ v3** ground monitoring, local **Amazon Chronos-Bol
 
 ## 2. Product Walkthrough Demo
 
-<p align="center">
-  <video src="./docs/demo/vayunetra-demo.mp4" controls muted playsinline width="100%"></video>
-</p>
+![VayuNetra Product Walkthrough](./docs/demo/vayunetra-demo.gif)
 
-> **[Watch / Open Full Demo Video (MP4 — 2m 30s, 5.19 MB)](./docs/demo/vayunetra-demo.mp4)** — Walkthrough of station forecasts, hyperlocal IDW & route exposure, Sentinel-2 Satellite View, Sentinel-5P Trace Gases, MARS-S2L Methane Plumes, Cooling Sites Area Comfort Score, and the AI Assistant.
+> **Inline Preview Above** (4.08 MB animated walkthrough) • **[Watch / Download Full HD MP4 with Audio (2m 30s, 5.19 MB)](./docs/demo/vayunetra-demo.mp4)** — Covers station forecasts, Hyperlocal IDW & route exposure, Sentinel-2 Satellite View, Sentinel-5P Trace Gases, MARS-S2L Methane Plumes, Cooling Sites Area Comfort Score, and the AI Assistant.
 
 ---
 
@@ -154,7 +159,7 @@ vayunetra/
 │   └── app.js                    # Interactive Plotly bindings, custom circles, filters & chat drawer
 ├── docs/
 │   ├── images/                   # Architecture & remote sensing pipeline diagrams
-│   └── demo/                     # Walkthrough screen recording (vayunetra-demo.mp4)
+│   └── demo/                     # Walkthrough preview GIF & MP4 (vayunetra-demo.gif / .mp4)
 ├── demo_samples/                 # Ready-to-upload GeoTIFF sets (3 plume, 3 no-plume) for demos
 ├── .env.example                  # Template for OPENAQ_API_KEY, GEE_PROJECT, and NVIDIA_API_KEY
 └── test_*.py                     # Automated pytest suite (74 tests)
