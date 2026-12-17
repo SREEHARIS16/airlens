@@ -36,7 +36,7 @@ def render_satellite_tab() -> None:
             <div class="section-heading">Sentinel-2 True-Color Satellite View (Level-2A Surface Reflectance)</div>
             <div class="pill-row">
                 <span class="bento-chip">Dataset: COPERNICUS/S2_SR_HARMONIZED (B4, B3, B2)</span>
-                <span class="bento-chip">Historical Archive (Not Live)</span>
+                <span class="bento-chip">Google Earth Engine</span>
             </div>
         </div>
         """,
@@ -135,7 +135,7 @@ def render_satellite_tab() -> None:
                     <div class="mini-tile">
                         <div class="mini-tile-label">Image Age</div>
                         <div class="mini-tile-value" style="font-size:1.15rem;">{meta['image_age']}</div>
-                        <span class="mini-tile-sub">Archive pass (not live)</span>
+                        <span class="mini-tile-sub">Latest cloud-free pass</span>
                     </div>
                     <div class="mini-tile">
                         <div class="mini-tile-label">Cloud Cover</div>

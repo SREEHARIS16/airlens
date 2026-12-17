@@ -5,6 +5,7 @@ chronos-bolt-small/
 MARS-S2L/
 _marss2l_pkg/
 backup_vayunetra_v1/
+backup_vayunetra_v2/
 __pycache__/
 *.pyc
 .pytest_cache/

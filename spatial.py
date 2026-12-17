@@ -431,6 +431,236 @@ def compute_actionable_advisories(
     }
 
 
+def _offset_latlon_km(lat: float, lon: float, dx_east_km: float, dy_north_km: float) -> Tuple[float, float]:
+    """Offset WGS84 coordinate by east/north kilometers."""
+    dlat = dy_north_km / 111.32
+    dlon = dx_east_km / (111.32 * max(0.1, math.cos(math.radians(lat))))
+    return round(lat + dlat, 6), round(lon + dlon, 6)
+
+
+def _bearing_deg(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Clockwise bearing from North (0..360) from point 1 to point 2."""
+    dx = (lon2 - lon1) * max(0.1, math.cos(math.radians((lat1 + lat2) * 0.5)))
+    dy = lat2 - lat1
+    return (math.degrees(math.atan2(dx, dy)) + 360.0) % 360.0
+
+
+def compute_downwind_cone(
+    origin_lat: float,
+    origin_lon: float,
+    origin_name: str = "Hotspot",
+    wind_speed_kmh: Optional[float] = None,
+    wind_from_deg: Optional[float] = None,
+    wind_u_ms: Optional[float] = None,
+    wind_v_ms: Optional[float] = None,
+    hours_ahead: float = 4.0,
+    half_angle_deg: float = 22.0,
+    neighbourhoods: Dict[str, Tuple[float, float]] = BENGALURU_NEIGHBOURHOODS,
+) -> Dict[str, Any]:
+    """Build a downwind dispersion cone polygon and identify exposed downwind neighbourhoods."""
+    if wind_u_ms is not None and wind_v_ms is not None:
+        spd_ms = math.hypot(float(wind_u_ms), float(wind_v_ms))
+        speed_kmh = spd_ms * 3.6
+        to_bearing = (math.degrees(math.atan2(float(wind_u_ms), float(wind_v_ms))) + 360.0) % 360.0
+    elif wind_speed_kmh is not None and wind_from_deg is not None:
+        speed_kmh = float(wind_speed_kmh)
+        # Meteorological direction is FROM; plume blows TOWARD +180 deg
+        to_bearing = (float(wind_from_deg) + 180.0) % 360.0
+    else:
+        return {"available": False, "reason": "Wind vector unavailable."}
+
+    hrs = max(1.0, min(8.0, float(hours_ahead)))
+    # Calm wind still diffuses locally (~2.5 km floor); cap visual cone at 28 km
+    reach_km = max(2.5, min(28.0, speed_kmh * hrs))
+
+    cone_lats: List[float] = [float(origin_lat)]
+    cone_lons: List[float] = [float(origin_lon)]
+    steps = 16
+    for i in range(steps + 1):
+        az = to_bearing - half_angle_deg + (2.0 * half_angle_deg) * (i / steps)
+        rad = math.radians(az)
+        la, lo = _offset_latlon_km(origin_lat, origin_lon, reach_km * math.sin(rad), reach_km * math.cos(rad))
+        cone_lats.append(la)
+        cone_lons.append(lo)
+    cone_lats.append(float(origin_lat))
+    cone_lons.append(float(origin_lon))
+
+    rad_c = math.radians(to_bearing)
+    end_lat, end_lon = _offset_latlon_km(
+        origin_lat, origin_lon, reach_km * math.sin(rad_c), reach_km * math.cos(rad_c)
+    )
+
+    dirs = ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+    toward_compass = dirs[int(((to_bearing % 360.0) + 22.5) // 45.0) % 8]
+
+    exposed: List[Dict[str, Any]] = []
+    for name, (nlat, nlon) in neighbourhoods.items():
+        d_km = haversine_km(origin_lat, origin_lon, nlat, nlon)
+        if d_km < 0.3 or d_km > reach_km * 1.05:
+            continue
+        brg = _bearing_deg(origin_lat, origin_lon, nlat, nlon)
+        diff = abs(((brg - to_bearing + 180.0) % 360.0) - 180.0)
+        if diff <= half_angle_deg:
+            eta_h = d_km / max(speed_kmh, 2.0)
+            exposed.append(
+                {
+                    "neighbourhood": name,
+                    "distance_km": round(d_km, 1),
+                    "eta_hours": round(eta_h, 1),
+                }
+            )
+    exposed.sort(key=lambda x: x["distance_km"])
+
+    return {
+        "available": True,
+        "origin_name": origin_name,
+        "origin_lat": float(origin_lat),
+        "origin_lon": float(origin_lon),
+        "wind_speed_kmh": round(speed_kmh, 1),
+        "toward_deg": round(to_bearing, 1),
+        "toward_compass": toward_compass,
+        "hours_ahead": hrs,
+        "reach_km": round(reach_km, 1),
+        "cone_lats": cone_lats,
+        "cone_lons": cone_lons,
+        "centerline_lats": [float(origin_lat), end_lat],
+        "centerline_lons": [float(origin_lon), end_lon],
+        "exposed_neighbourhoods": exposed,
+    }
+
+
+def compare_neighbourhoods(
+    areas: List[str],
+    snapshots: List[Dict[str, Any]],
+    neighbourhoods: Dict[str, Tuple[float, float]] = BENGALURU_NEIGHBOURHOODS,
+) -> List[Dict[str, Any]]:
+    """Side-by-side comparison of current and 48h forecasted IDW exposure across 2–3 neighbourhoods."""
+    out: List[Dict[str, Any]] = []
+    seen = set()
+    for name in areas[:4]:
+        if name not in neighbourhoods or name in seen:
+            continue
+        seen.add(name)
+        lat, lon = neighbourhoods[name]
+        idw = estimate_hyperlocal_idw(lat, lon, snapshots)
+        fc = idw["forecast_df"]
+        adv = compute_actionable_advisories(pd.DataFrame(), fc)
+        aqi_info = idw["aqi_info"]
+        peak_aqi = (
+            int(round(float(fc["predicted_aqi"].max())))
+            if "predicted_aqi" in fc.columns and fc["predicted_aqi"].notna().any()
+            else None
+        )
+        peak_pm25 = (
+            round(float(fc["pm25_q50"].max()), 1)
+            if "pm25_q50" in fc.columns and fc["pm25_q50"].notna().any()
+            else None
+        )
+        best_win = adv.get("best_outdoor_window")
+        out.append(
+            {
+                "neighbourhood": name,
+                "lat": lat,
+                "lon": lon,
+                "est_pm25": None if idw["est_curr_pm25"] is None else round(float(idw["est_curr_pm25"]), 1),
+                "est_pm10": None if idw["est_curr_pm10"] is None else round(float(idw["est_curr_pm10"]), 1),
+                "est_aqi": aqi_info.get("aqi"),
+                "category": aqi_info.get("category") if aqi_info.get("aqi") is not None else "Insufficient data",
+                "peak_48h_pm25": peak_pm25,
+                "peak_48h_aqi": peak_aqi,
+                "best_3h_window": (
+                    f"{best_win['start_ist']}–{best_win['end_ist'][-9:]}"
+                    if best_win
+                    else "N/A"
+                ),
+                "nearest_sensor": idw["nearest_station"],
+                "distance_km": idw["nearest_distance_km"],
+                "confidence": idw["confidence"]["label"],
+            }
+        )
+    return out
+
+
+def analyze_clean_air_route(
+    origin_name: str,
+    dest_name: str,
+    snapshots: List[Dict[str, Any]],
+    n_waypoints: int = 7,
+    neighbourhoods: Dict[str, Tuple[float, float]] = BENGALURU_NEIGHBOURHOODS,
+) -> Dict[str, Any]:
+    """Sample IDW exposure along a Bengaluru corridor and find the cleanest departure window."""
+    if origin_name not in neighbourhoods or dest_name not in neighbourhoods:
+        raise ValueError("Unknown origin or destination neighbourhood.")
+    o_lat, o_lon = neighbourhoods[origin_name]
+    d_lat, d_lon = neighbourhoods[dest_name]
+    total_km = round(haversine_km(o_lat, o_lon, d_lat, d_lon), 2)
+
+    pts_n = max(3, int(n_waypoints))
+    waypoints: List[Dict[str, Any]] = []
+    pm25_frames: List[pd.Series] = []
+    pm10_frames: List[pd.Series] = []
+
+    for i in range(pts_n):
+        t = i / (pts_n - 1)
+        wlat = o_lat + t * (d_lat - o_lat)
+        wlon = o_lon + t * (d_lon - o_lon)
+        idw = estimate_hyperlocal_idw(wlat, wlon, snapshots)
+        fc = idw["forecast_df"]
+        if "pm25_q50" in fc.columns:
+            pm25_frames.append(fc["pm25_q50"].rename(f"wp_{i}"))
+        if "pm10_q50" in fc.columns:
+            pm10_frames.append(fc["pm10_q50"].rename(f"wp_{i}"))
+        waypoints.append(
+            {
+                "step": i + 1,
+                "label": origin_name if i == 0 else (dest_name if i == pts_n - 1 else f"Midpoint {i}"),
+                "lat": round(wlat, 4),
+                "lon": round(wlon, 4),
+                "est_pm25": None if idw["est_curr_pm25"] is None else round(float(idw["est_curr_pm25"]), 1),
+                "est_pm10": None if idw["est_curr_pm10"] is None else round(float(idw["est_curr_pm10"]), 1),
+                "est_aqi": idw["aqi_info"].get("aqi"),
+                "nearest_station": idw["nearest_station"],
+            }
+        )
+
+    valid_pm25 = [w["est_pm25"] for w in waypoints if w["est_pm25"] is not None]
+    valid_pm10 = [w["est_pm10"] for w in waypoints if w["est_pm10"] is not None]
+    valid_aqi = [w["est_aqi"] for w in waypoints if w["est_aqi"] is not None]
+
+    corridor_fc = pd.DataFrame()
+    best_dep = None
+    worst_dep = None
+    hourly_series: List[Dict[str, Any]] = []
+    if pm25_frames and pm10_frames:
+        avg_25 = pd.concat(pm25_frames, axis=1).mean(axis=1)
+        avg_10 = pd.concat(pm10_frames, axis=1).mean(axis=1)
+        corridor_fc = pd.DataFrame({"pm25_q50": avg_25, "pm10_q50": avg_10})
+        adv = compute_actionable_advisories(pd.DataFrame(), corridor_fc)
+        best_dep = adv.get("best_outdoor_window")
+        worst_dep = adv.get("worst_exposure_window")
+        for ts, row in corridor_fc.iterrows():
+            hourly_series.append(
+                {
+                    "time_ist": format_ist(ts),
+                    "pm25": None if pd.isna(row["pm25_q50"]) else round(float(row["pm25_q50"]), 1),
+                    "pm10": None if pd.isna(row["pm10_q50"]) else round(float(row["pm10_q50"]), 1),
+                }
+            )
+
+    return {
+        "origin": origin_name,
+        "destination": dest_name,
+        "distance_km": total_km,
+        "waypoints": waypoints,
+        "current_avg_pm25": round(float(np.mean(valid_pm25)), 1) if valid_pm25 else None,
+        "current_avg_pm10": round(float(np.mean(valid_pm10)), 1) if valid_pm10 else None,
+        "current_avg_aqi": int(round(float(np.mean(valid_aqi)))) if valid_aqi else None,
+        "best_departure_window": best_dep,
+        "worst_departure_window": worst_dep,
+        "hourly_corridor": hourly_series,
+    }
+
+
 if __name__ == "__main__":
     from fetch import find_bengaluru_stations
 

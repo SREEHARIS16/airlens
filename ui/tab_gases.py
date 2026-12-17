@@ -335,7 +335,7 @@ def render_gases_tab() -> None:
         <div class="bento-card" style="margin-bottom:14px;">
             <div class="bento-header">
                 <div class="bento-title">{data['name']} — {data['preset_name']}</div>
-                <span class="bento-pill">Latest Pass: {data['latest_observation_date']} (Not Live)</span>
+                <span class="bento-pill">Latest Pass: {data['latest_observation_date']}</span>
             </div>
             <div class="tile-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
                 <div class="mini-tile">

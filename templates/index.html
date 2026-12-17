@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VayuNetra — AirLens Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='6' fill='%23111827'/><path d='M6 12l6-4 6 4-6 4z' fill='%2322c55e'/></svg>" />
+  <link rel="stylesheet" href="/static/styles.css?v=17" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- ==================== LEFT FIXED SIDEBAR ==================== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+              <path d="M2 17l10 5 10-5"></path>
+              <path d="M2 12l10 5 10-5"></path>
+            </svg>
+          </div>
+          <span class="brand-name">VayuNetra</span>
+        </div>
+        <button id="sidebar-collapse-btn" class="icon-circle-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="side-nav" aria-label="Primary Views">
+        <button class="nav-item active" data-view="station">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+          </span>
+          <span class="nav-label">Air Quality</span>
+        </button>
+
+        <button class="nav-item" data-view="hyperlocal">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+          </span>
+          <span class="nav-label">Hyperlocal Map</span>
+        </button>
+
+        <button class="nav-item" data-view="weather">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"></path></svg>
+          </span>
+          <span class="nav-label">Weather &amp; Plan</span>
+        </button>
+
+        <button class="nav-item" data-view="sat">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+          </span>
+          <span class="nav-label">Satellite View</span>
+        </button>
+
+        <button class="nav-item" data-view="cooling">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-8"></path><path d="M12 14c-3.5 0-6-2.5-6-6a6 6 0 0 1 12 0c0 3.5-2.5 6-6 6Z"></path></svg>
+          </span>
+          <span class="nav-label">Cooling Sites</span>
+        </button>
+
+        <button class="nav-item" data-view="gases">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          </span>
+          <span class="nav-label">Trace Gases</span>
+        </button>
+
+        <button class="nav-item" data-view="methane">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+          </span>
+          <span class="nav-label">Methane Plumes</span>
+        </button>
+
+        <button class="nav-item" data-view="chat">
+          <span class="nav-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+          </span>
+          <span class="nav-label">AI Assistant</span>
+        </button>
+      </nav>
+
+      <div class="side-footer">
+        <div class="side-meta-row">
+          <span class="dot-indicator green"></span>
+          <span class="nav-label" id="device-pill">Device: --</span>
+        </div>
+        <div class="side-meta-row">
+          <span class="dot-indicator slate"></span>
+          <span class="nav-label">Asia/Kolkata (IST)</span>
+        </div>
+        <div class="side-credits nav-label">
+          OpenAQ v3 &bull; Chronos-Bolt &bull; Sentinel-2 &amp; 5P &bull; GEE &bull; Open-Meteo &bull; MARS-S2L (CC BY-NC-SA 4.0)
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-wrap">
+      <!-- ==================== VIEW 1: STATION OVERVIEW ==================== -->
+      <section id="view-station" class="page-view active">
+        <header class="page-header">
+          <h1 class="page-title">General air quality</h1>
+          <div class="header-controls">
+            <select id="aq-station-select" class="pill-select" aria-label="Bengaluru Monitoring Station">
+              <option value="">Loading active Bengaluru stations...</option>
+            </select>
+            <button id="aq-refresh-btn" class="pill-btn">Refresh Live</button>
+          </div>
+        </header>
+
+        <div id="aq-alerts" class="alert-stack"></div>
+        <div id="aq-station-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>Fetching OpenAQ v3 telemetry and running Chronos-Bolt 48h quantiles &amp; backtest...</span>
+        </div>
+
+        <!-- Row 1: 5 Equal KPI Cards (matching Skymetrics top strip) -->
+        <div class="kpi-grid-5">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">PM-based AQI (est.)</span>
+              <span id="kpi-aqi-badge" class="badge-pill neutral">--</span>
+            </div>
+            <div class="kpi-mid">
+              <span id="kpi-aqi-val" class="kpi-val">--</span>
+            </div>
+            <div id="kpi-aqi-sub" class="kpi-foot">As of --</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Latest PM2.5</span>
+              <span id="kpi-pm25-badge" class="badge-pill neutral">--</span>
+            </div>
+            <div class="kpi-mid">
+              <span id="kpi-pm25-val" class="kpi-val">--</span>
+            </div>
+            <div id="kpi-pm25-sub" class="kpi-foot">24h avg: --</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Latest PM10</span>
+              <span id="kpi-pm10-badge" class="badge-pill neutral">--</span>
+            </div>
+            <div class="kpi-mid">
+              <span id="kpi-pm10-val" class="kpi-val">--</span>
+            </div>
+            <div id="kpi-pm10-sub" class="kpi-foot">24h avg: --</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">7d Completeness</span>
+              <span id="kpi-comp-badge" class="badge-pill positive">--</span>
+            </div>
+            <div class="kpi-mid">
+              <span id="kpi-comp-val" class="kpi-val">--</span>
+            </div>
+            <div id="kpi-comp-sub" class="kpi-foot">PM10: --</div>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Chronos PM2.5 MAE</span>
+              <span id="kpi-mae-badge" class="badge-pill positive">--</span>
+            </div>
+            <div class="kpi-mid">
+              <span id="kpi-mae-val" class="kpi-val">--</span>
+            </div>
+            <div id="kpi-mae-sub" class="kpi-foot">vs Same-Hour-Yesterday</div>
+          </article>
+        </div>
+
+        <!-- Row 2: Full-width Stacked Forecast Card (PM2.5 then PM10) -->
+        <article class="card flex-col">
+          <div class="card-head-row">
+            <div>
+              <h2 class="card-h2" id="aq-section-title">PM2.5 &amp; PM10 Forecast</h2>
+              <p class="card-desc" id="aq-elapsed-text">Loading station history...</p>
+            </div>
+            <div class="inline-metrics-group">
+              <div class="inline-stat">
+                <span class="inline-stat-lbl"><i class="dot green"></i> Latest reading (PM2.5)</span>
+                <div class="inline-stat-num" id="hdr-pm25-num">--</div>
+              </div>
+              <div class="inline-stat">
+                <span class="inline-stat-lbl"><i class="dot blue"></i> Latest reading (PM10)</span>
+                <div class="inline-stat-num" id="hdr-pm10-num">--</div>
+              </div>
+              <div class="mini-seg-tabs" role="tablist" aria-label="History Window">
+                <button class="mini-seg active" data-hist-win="48h">48h history</button>
+                <button class="mini-seg" data-hist-win="7d">7d history</button>
+              </div>
+              <div class="mini-seg-tabs" role="tablist" aria-label="Pollutant Filter">
+                <button class="mini-seg active" data-pm-view="both">Both</button>
+                <button class="mini-seg" data-pm-view="pm25">PM2.5</button>
+                <button class="mini-seg" data-pm-view="pm10">PM10</button>
+              </div>
+            </div>
+          </div>
+          <div id="pm-charts-grid" class="pm-dual-grid">
+            <div id="pm25-slot" class="chart-slot">
+              <div id="pm25-subhead" class="chart-subhead">PM2.5 Trajectory (µg/m³)</div>
+              <div id="chart-pm25" class="plotly-box pm-chart"></div>
+            </div>
+            <div id="pm10-slot" class="chart-slot">
+              <div id="pm10-subhead" class="chart-subhead">PM10 Trajectory (µg/m³)</div>
+              <div id="chart-pm10" class="plotly-box pm-chart"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Data Completeness & Outlook (Moved below the forecast chart) -->
+        <article class="card flex-col">
+          <div class="card-head-row">
+            <div>
+              <h2 class="card-h2">Data completeness &amp; outlook</h2>
+              <p class="card-desc">7-day valid hourly coverage &amp; 48h warning</p>
+            </div>
+            <div class="right-kpi-summary">
+              <span class="right-kpi-lbl">Elapsed</span>
+              <div class="right-kpi-val">
+                <span id="conv-elapsed-num">--</span>
+                <span id="conv-ew-pill" class="badge-pill neutral">--</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="completeness-below-grid">
+            <div id="daily-pill-bars" class="pill-bars-grid"></div>
+
+            <div id="aq-ew-banner" class="outlook-banner">
+              <div class="outlook-head">
+                <strong id="aq-ew-title">--</strong>
+                <span id="aq-ew-badge" class="badge-pill neutral">--</span>
+              </div>
+              <p id="aq-ew-body" class="outlook-text">--</p>
+            </div>
+          </div>
+        </article>
+
+        <!-- Row 3: 3-Column Bottom Row (Gauge | Segmented Breakdown | Borderless Table) -->
+        <div class="row-bottom equal-stretch">
+          <!-- Bottom-Left: Semi-Circle SVG AQI Gauge -->
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <h2 class="card-h2" id="aq-aqi-title">AQI as of --</h2>
+              <span class="muted-tag">CPCB India</span>
+            </div>
+
+            <div class="gauge-wrap">
+              <svg class="aqi-gauge-svg" viewBox="0 0 240 138" aria-hidden="true">
+                <path class="gauge-track" d="M 20 118 A 100 100 0 0 1 220 118" />
+                <path id="aqi-gauge-arc" class="gauge-fill" d="M 20 118 A 100 100 0 0 1 220 118" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+              </svg>
+              <div class="gauge-center">
+                <div id="gauge-aqi-num" class="gauge-num">--</div>
+                <div id="gauge-aqi-cat" class="gauge-cat">--</div>
+                <div class="gauge-sub">PM-based AQI (est.)</div>
+              </div>
+            </div>
+
+            <div class="kv-footer mt-auto">
+              <div class="kv-item">
+                <span class="kv-lbl">Dominant Pollutant</span>
+                <strong id="aq-dom-poll">--</strong>
+              </div>
+              <div class="kv-item right">
+                <span class="kv-lbl">Sub-Indices</span>
+                <strong id="aq-sub-indices">--</strong>
+              </div>
+            </div>
+          </article>
+
+          <!-- Bottom-Center: Model MAE & 30d Data Composition (Traffic Sources Style) -->
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <h2 class="card-h2">30d telemetry &amp; model error</h2>
+              <span class="muted-tag" id="aq-bt-sub">--</span>
+            </div>
+
+            <div id="aq-bt-tiles" class="mini-metrics-4">
+              <div class="mm-item">
+                <span class="mm-lbl">Chronos PM2.5</span>
+                <strong id="bt-c25" class="mm-val">--</strong>
+              </div>
+              <div class="mm-item">
+                <span class="mm-lbl">Baseline PM2.5</span>
+                <strong id="bt-b25" class="mm-val">--</strong>
+              </div>
+              <div class="mm-item">
+                <span class="mm-lbl">Chronos PM10</span>
+                <strong id="bt-c10" class="mm-val">--</strong>
+              </div>
+              <div class="mm-item">
+                <span class="mm-lbl">Baseline PM10</span>
+                <strong id="bt-b10" class="mm-val">--</strong>
+              </div>
+            </div>
+            <div id="aq-bt-error" class="alert-box warn hidden"></div>
+
+            <div class="seg-bar-wrap" aria-label="30-day data composition">
+              <div id="seg-valid" class="seg-slice valid" style="width:0%"></div>
+              <div id="seg-interp" class="seg-slice interp" style="width:0%"></div>
+              <div id="seg-gap" class="seg-slice gap" style="width:0%"></div>
+            </div>
+
+            <div id="comp-legend-grid" class="legend-grid-2 mt-auto"></div>
+          </article>
+
+          <!-- Bottom-Right: Backtest Windows Borderless Table (Sales by Region Style) -->
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <h2 class="card-h2">Backtest windows (48h)</h2>
+              <span class="muted-tag">Zero leakage</span>
+            </div>
+            <div id="aq-bt-table-wrap" class="table-scroll flex-fill"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: HYPERLOCAL & HOTSPOTS ==================== -->
+      <section id="view-hyperlocal" class="page-view hidden">
+        <header class="page-header">
+          <h1 class="page-title">Hyperlocal &amp; hotspots</h1>
+          <div class="header-controls">
+            <select id="hyp-area-select" class="pill-select" aria-label="Neighbourhood"></select>
+            <input id="hyp-lat" type="number" step="0.0001" value="12.9716" class="pill-input num" disabled aria-label="Latitude" />
+            <input id="hyp-lon" type="number" step="0.0001" value="77.5946" class="pill-input num" disabled aria-label="Longitude" />
+            <div class="mini-seg-tabs" role="tablist" aria-label="Downwind Cone Hours">
+              <button class="mini-seg" data-hyp-cone="2">2h Cone</button>
+              <button class="mini-seg active" data-hyp-cone="4">4h Cone</button>
+              <button class="mini-seg" data-hyp-cone="6">6h Cone</button>
+            </div>
+            <button id="hyp-run-btn" class="pill-btn primary">Estimate IDW</button>
+          </div>
+        </header>
+
+        <div id="hyp-alerts" class="alert-stack"></div>
+        <div id="hyp-cone-banner" class="alert-box info hidden"></div>
+        <div id="hyp-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>Computing city-wide active station snapshots &amp; spatial IDW field...</span>
+        </div>
+
+        <div id="hyp-content" class="view-stack hidden">
+          <div class="kpi-grid-4">
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">IDW PM-based AQI (est.)</span>
+                <span id="hyp-aqi-cat" class="badge-pill neutral">--</span>
+              </div>
+              <div class="kpi-mid">
+                <span id="hyp-aqi-val" class="kpi-val">--</span>
+              </div>
+              <div id="hyp-card-title" class="kpi-foot">Selected area</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Est. PM2.5</span>
+                <span class="badge-pill neutral">IDW</span>
+              </div>
+              <div class="kpi-mid"><span id="hyp-pm25-val" class="kpi-val">--</span></div>
+              <div class="kpi-foot">Inverse distance weighted</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Est. PM10</span>
+                <span class="badge-pill neutral">IDW</span>
+              </div>
+              <div class="kpi-mid"><span id="hyp-pm10-val" class="kpi-val">--</span></div>
+              <div class="kpi-foot">Active station blend</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Spatial Confidence</span>
+                <span id="hyp-conf-dist" class="badge-pill positive">--</span>
+              </div>
+              <div class="kpi-mid"><span id="hyp-conf-label" class="kpi-val sm">--</span></div>
+              <div id="hyp-conf-note" class="kpi-foot">--</div>
+            </article>
+          </div>
+
+          <div class="row-middle equal-stretch">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Bengaluru coverage &amp; hotspot map</h2>
+                <div class="mini-seg-tabs" role="tablist">
+                  <button class="mini-seg active" data-hyp-base="osm">Street</button>
+                  <button class="mini-seg" data-hyp-base="sat">Satellite</button>
+                </div>
+              </div>
+              <div id="chart-hyp-map" class="plotly-box map-tall"></div>
+            </article>
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">48h hyperlocal forecast &amp; weights</h2>
+                <span class="muted-tag">Chronos IDW</span>
+              </div>
+              <div id="chart-hyp-idw" class="plotly-box short"></div>
+              <details class="expander mt-12">
+                <summary>Station IDW Weights &amp; Distances</summary>
+                <div id="hyp-weights-table" class="table-scroll mt-8"></div>
+              </details>
+            </article>
+          </div>
+
+          <div class="view-stack">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Bengaluru hotspots leaderboard</h2>
+                <span class="muted-tag">Live + 48h Peak</span>
+              </div>
+              <div id="hyp-hotspots-table" class="table-scroll"></div>
+            </article>
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Monitoring blind-spot finder</h2>
+                <span class="muted-tag">City Planners</span>
+              </div>
+              <div id="hyp-blind-table" class="table-scroll"></div>
+            </article>
+          </div>
+
+          <!-- Clean-Air Route & Exposure Comparison -->
+          <div class="grid-2 equal-stretch">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="card-h2">Neighbourhood exposure compare</h2>
+                  <p class="card-desc">Side-by-side IDW current AQI, 48h peak &amp; best outdoor hours</p>
+                </div>
+                <button id="hyp-cmp-btn" class="pill-btn primary">Compare</button>
+              </div>
+              <div class="ctrl-row mb-12">
+                <select id="cmp-area-1" class="pill-select" aria-label="Area 1"></select>
+                <select id="cmp-area-2" class="pill-select" aria-label="Area 2"></select>
+                <select id="cmp-area-3" class="pill-select" aria-label="Area 3"></select>
+              </div>
+              <div id="hyp-compare-table" class="table-scroll"></div>
+            </article>
+
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="card-h2">Clean-air commute corridor</h2>
+                  <p class="card-desc">Samples 7 IDW waypoints &amp; picks lowest-exposure departure hours</p>
+                </div>
+                <button id="hyp-route-btn" class="pill-btn primary">Analyze Route</button>
+              </div>
+              <div class="ctrl-row mb-12">
+                <select id="route-origin" class="pill-select" aria-label="Origin"></select>
+                <span class="muted-tag">&rarr;</span>
+                <select id="route-dest" class="pill-select" aria-label="Destination"></select>
+              </div>
+              <div id="hyp-route-summary" class="sub-info-card mb-12 hidden"></div>
+              <div id="chart-hyp-route" class="plotly-box short"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: WEATHER & ADVISORIES ==================== -->
+      <section id="view-weather" class="page-view hidden">
+        <header class="page-header">
+          <h1 class="page-title">Weather &amp; action plan</h1>
+          <div class="header-controls">
+            <span class="pill-tag" id="wx-station-pill">Selected Station: --</span>
+          </div>
+        </header>
+
+        <div id="wx-warnings" class="alert-stack"></div>
+        <div id="wx-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>Loading Open-Meteo meteorological dispersion &amp; 30-day diurnal insights...</span>
+        </div>
+
+        <div id="wx-content" class="view-stack hidden">
+          <div class="kpi-grid-4">
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Dispersion Risk</span>
+                <span id="wx-disp-wind" class="badge-pill neutral">--</span>
+              </div>
+              <div class="kpi-mid"><span id="wx-disp-level" class="kpi-val sm">--</span></div>
+              <div id="wx-disp-summary" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Temperature</span>
+                <span class="badge-pill neutral">Open-Meteo</span>
+              </div>
+              <div class="kpi-mid"><span id="wx-temp" class="kpi-val">--</span></div>
+              <div id="wx-station-short" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Relative Humidity</span>
+                <span class="badge-pill neutral">Hourly</span>
+              </div>
+              <div class="kpi-mid"><span id="wx-rh" class="kpi-val">--</span></div>
+              <div id="wx-precip" class="kpi-foot">Precip: --</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Recurring Peak Hours</span>
+                <span class="badge-pill negative">30d Profile</span>
+              </div>
+              <div class="kpi-mid"><span id="wx-peak-hrs" class="kpi-val sm">--</span></div>
+              <div class="kpi-foot">IST rush/evening hours</div>
+            </article>
+          </div>
+
+          <div class="row-middle equal-stretch">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Predicted PM2.5 vs. Wind Speed (48h)</h2>
+                <span class="muted-tag">Dispersion Context</span>
+              </div>
+              <div id="chart-wx-pm" class="plotly-box med"></div>
+            </article>
+
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Resident action plan (Next 48h)</h2>
+                <span class="muted-tag">Outdoor Timing</span>
+              </div>
+              <div class="stack-12 flex-fill">
+                <div class="outlook-banner good">
+                  <div class="outlook-head">
+                    <strong>Best Clean-Air Window (3h)</strong>
+                    <span class="badge-pill positive">Lowest PM</span>
+                  </div>
+                  <p id="wx-best-win" class="outlook-text">--</p>
+                </div>
+                <div class="outlook-banner bad">
+                  <div class="outlook-head">
+                    <strong>Peak Exposure to Avoid (3h)</strong>
+                    <span class="badge-pill negative">Highest PM</span>
+                  </div>
+                  <p id="wx-worst-win" class="outlook-text">--</p>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <div>
+                <h2 id="wx-planner-title" class="card-h2">City planner diurnal profile</h2>
+                <p id="wx-planner-desc" class="card-desc">Target road-dust suppression and heavy-vehicle controls ahead of recurring peak hours.</p>
+              </div>
+              <span class="muted-tag">30-Day Real Average</span>
+            </div>
+            <div id="chart-wx-diurnal" class="plotly-box short"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: SATELLITE VIEW ==================== -->
+      <section id="view-sat" class="page-view hidden">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Satellite view</h1>
+            <p class="header-sub">Live Google Earth Engine query (COPERNICUS/S2_SR_HARMONIZED) &bull; Sentinel-2 orbital revisit ~5 days</p>
+          </div>
+          <div class="header-controls">
+            <select id="sat-preset" class="pill-select" aria-label="Preset Region"></select>
+            <label for="sat-cloud" class="pill-range-wrap">
+              <span>Cloud &le; <strong id="sat-cloud-val">20%</strong></span>
+              <input id="sat-cloud" type="range" min="5" max="60" step="5" value="20" />
+            </label>
+            <select id="sat-lookback" class="pill-select" aria-label="Lookback Window">
+              <option value="30">Last 30 days</option>
+              <option value="60">Last 60 days</option>
+              <option value="90" selected>Last 90 days</option>
+              <option value="180">Last 180 days</option>
+            </select>
+            <button id="sat-run-btn" class="pill-btn primary">Load Scene</button>
+            <button id="sat-refresh-btn" class="pill-btn">Refresh GEE</button>
+          </div>
+        </header>
+
+        <div id="sat-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>Fetching latest clear Sentinel-2 overpass directly from Google Earth Engine...</span>
+        </div>
+        <div id="sat-error" class="alert-box error hidden"></div>
+        <div id="sat-empty" class="alert-box info">
+          Select a Bengaluru preset, set max cloud cover, and click <strong>Load Scene</strong> to fetch the latest available Copernicus Sentinel-2 pass directly from <strong>Google Earth Engine</strong>.
+        </div>
+
+        <div id="sat-result" class="view-stack hidden">
+          <div class="kpi-grid-4">
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Acquisition (IST)</span><span id="sat-source-badge" class="badge-pill positive">Google Earth Engine</span></div>
+              <div class="kpi-mid"><span id="sat-acq-ist" class="kpi-val sm">--</span></div>
+              <div id="sat-acq-utc" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Image Age</span><span class="badge-pill neutral">~5d Orbit Revisit</span></div>
+              <div class="kpi-mid"><span id="sat-age" class="kpi-val sm">--</span></div>
+              <div class="kpi-foot">Latest cloud-free Sentinel-2 pass</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Cloud Cover</span><span id="sat-cloud-filter" class="badge-pill positive">--</span></div>
+              <div class="kpi-mid"><span id="sat-cloud-res" class="kpi-val">--</span></div>
+              <div class="kpi-foot">True-Color B4, B3, B2</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">MGRS Tile</span><span id="sat-radius" class="badge-pill neutral">--</span></div>
+              <div class="kpi-mid"><span id="sat-mgrs" class="kpi-val sm">--</span></div>
+              <div id="sat-center-foot" class="kpi-foot">--</div>
+            </article>
+          </div>
+
+          <div class="grid-sat-view equal-stretch">
+            <article class="card sat-image-card">
+              <img id="sat-img" src="" alt="Sentinel-2 True Color Scene" class="sat-img" />
+              <p id="sat-img-caption" class="img-caption"></p>
+            </article>
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 id="sat-meta-title" class="card-h2">Scene provenance</h2>
+                <span class="muted-tag">Sentinel-2 L2A</span>
+              </div>
+              <div id="sat-extra-meta" class="sub-info-card"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4B: COOLING SITES PLANNER ==================== -->
+      <section id="view-cooling" class="page-view hidden">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Cooling sites planner</h1>
+            <p class="header-sub">Landsat 8/9 March–May Heat (50%) + WorldPop 500m Exposure (30%) + Patch Area &ge;0.5 ha (20%) &bull; Dynamic World + OSM Overpass exclusions</p>
+          </div>
+          <div class="header-controls">
+            <select id="cool-radius" class="pill-select" aria-label="Search Radius">
+              <option value="10">Radius: 10 km</option>
+              <option value="15" selected>Radius: 15 km</option>
+              <option value="20">Radius: 20 km</option>
+            </select>
+            <button id="cool-run-btn" class="pill-btn primary">Find Top 10 Sites</button>
+            <button id="cool-refresh-btn" class="pill-btn">Refresh GEE/OSM</button>
+          </div>
+        </header>
+
+        <div id="cool-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span>Running Landsat LST + Dynamic World + OSM Overpass + WorldPop 500m ranking...</span>
+        </div>
+        <div id="cool-error" class="alert-box error hidden"></div>
+        <div id="cool-empty" class="alert-box info">
+          Click <strong>Find Top 10 Sites</strong> to rank bare/grass/shrub land patches (&ge; 0.5 ha) in hot urban pockets after excluding water, roads, buildings, parks, playgrounds, and farmland via OpenStreetMap Overpass.
+        </div>
+
+        <div id="cool-result" class="view-stack hidden">
+          <div id="cool-disclaimer" class="alert-box warn">
+            <strong>Candidate site, needs ground check.</strong> Satellite thermal/land-cover screening excludes mapped OSM features; local ownership, soil, and utilities require municipal verification before tree planting or cooling deployment.
+          </div>
+
+          <article id="cool-best-tree-card" class="card hidden"></article>
+
+          <div class="kpi-grid-4">
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">March–May Land Heat</span><span id="cool-season-pill" class="badge-pill neutral">Landsat 8/9</span></div>
+              <div class="kpi-mid"><span id="cool-kpi-heat" class="kpi-val sm">--</span></div>
+              <div id="cool-kpi-heat-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Candidate Land</span><span id="cool-dw-pill" class="badge-pill positive">Dynamic World</span></div>
+              <div class="kpi-mid"><span id="cool-kpi-land" class="kpi-val sm">--</span></div>
+              <div id="cool-kpi-land-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Population Layer</span><span class="badge-pill neutral">500 m buffer</span></div>
+              <div class="kpi-mid"><span id="cool-kpi-wp" class="kpi-val sm">--</span></div>
+              <div id="cool-kpi-wp-sub" class="kpi-foot">WorldPop 100 m</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">OSM Screened Patches</span><span id="cool-osm-pill" class="badge-pill positive">Overpass</span></div>
+              <div class="kpi-mid"><span id="cool-kpi-count" class="kpi-val sm">--</span></div>
+              <div id="cool-kpi-count-sub" class="kpi-foot">--</div>
+            </article>
+          </div>
+
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-h2">Bengaluru Area Comfort Index &amp; cooling sites map</h2>
+                <p class="card-desc">Click any Bengaluru zone on the map or strip below to inspect Area Comfort Score (Heat 50% + Air 30% + Gases 20%) &amp; nearby cooling pins</p>
+              </div>
+              <div class="head-badges">
+                <div class="mini-seg-group" role="group" aria-label="Cooling Basemap">
+                  <button class="mini-seg active" data-cool-base="sat">Satellite</button>
+                  <button class="mini-seg" data-cool-base="osm">Street</button>
+                </div>
+                <span class="badge-pill neutral">Candidate site, needs ground check</span>
+              </div>
+            </div>
+
+            <div class="cool-legend-bar">
+              <span class="cool-legend-item"><i class="swatch" style="background:#10b981;"></i> Good (&ge;70)</span>
+              <span class="cool-legend-item"><i class="swatch" style="background:#facc15;"></i> Fair (45–69)</span>
+              <span class="cool-legend-item"><i class="swatch" style="background:#ef4444;"></i> Poor (&lt;45)</span>
+              <span class="cool-legend-item"><i class="swatch" style="background:#64748b;"></i> N/A (Missing Data)</span>
+              <span class="cool-legend-item"><i class="swatch dot" style="background:#0284c7;border:2px solid #fff;"></i> Candidate Cooling Site</span>
+            </div>
+
+            <div class="cool-map-stage">
+              <div id="chart-cool-map" class="plotly-box cool-map-tall"></div>
+              <aside id="cool-comfort-float" class="comfort-float-card hidden" aria-live="polite"></aside>
+            </div>
+
+            <div id="cool-zones-strip" class="cool-zones-strip"></div>
+          </article>
+
+          <article class="card flex-col" id="cool-sites-section">
+            <div class="card-head-row">
+              <div>
+                <h2 class="card-h2">Top 10 candidate sites &amp; satellite eye-check</h2>
+                <p class="card-desc">Sentinel-2 SR ~640m &times; 640m visual check with LST, 500m population, area, and priority score</p>
+              </div>
+              <span class="muted-tag" id="cool-weights-tag">50% Heat • 30% Pop • 20% Area</span>
+            </div>
+            <div id="cool-sites-filter-bar" class="alert-box info hidden"></div>
+            <div id="cool-sites-grid" class="cool-sites-grid"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: TRACE GASES ==================== -->
+      <section id="view-gases" class="page-view hidden">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Atmospheric trace gases</h1>
+            <p id="gas-disclaimer" class="header-sub"></p>
+          </div>
+          <div class="header-controls">
+            <select id="gas-select" class="pill-select" aria-label="Trace Gas"></select>
+            <select id="gas-preset" class="pill-select" aria-label="Region"></select>
+            <label class="pill-range-wrap">
+              <span>MAD |z| &ge; <strong id="gas-z-val">2.5</strong></span>
+              <input id="gas-z" type="range" min="1.5" max="4.0" step="0.5" value="2.5" />
+            </label>
+            <button id="gas-run-btn" class="pill-btn primary">Run Analysis</button>
+            <button id="gas-refresh-btn" class="pill-btn">Refresh GEE</button>
+          </div>
+        </header>
+
+        <div id="gas-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span id="gas-loading-text">Querying Sentinel-5P column history (12 months + 30-day prior baseline) &amp; spatial map...</span>
+        </div>
+        <div id="gas-error" class="alert-box error hidden"></div>
+        <div id="gas-empty" class="alert-box info">
+          Select a Sentinel-5P trace gas (<code>NO2</code>, <code>CO</code>, <code>SO2</code>, or <code>CH4</code>) and click <strong>Run Analysis</strong>. Column measurements are never converted to surface AQI.
+        </div>
+
+        <div id="gas-result" class="view-stack hidden">
+          <div class="kpi-grid-4">
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Latest Valid Column</span><span id="gas-pass-pill" class="badge-pill neutral">--</span></div>
+              <div class="kpi-mid"><span id="gas-kpi-latest" class="kpi-val sm">--</span></div>
+              <div id="gas-kpi-latest-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">30d Spatial Composite</span><span class="badge-pill neutral">Mean</span></div>
+              <div class="kpi-mid"><span id="gas-kpi-map" class="kpi-val sm">--</span></div>
+              <div id="gas-kpi-map-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Valid-Pixel Coverage</span><span id="gas-map-cov-pill" class="badge-pill positive">--</span></div>
+              <div class="kpi-mid"><span id="gas-kpi-cov" class="kpi-val sm">--</span></div>
+              <div id="gas-kpi-cov-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span id="gas-kpi-unusual-lbl" class="kpi-label">Unusual Days</span><span class="badge-pill negative">MAD z-score</span></div>
+              <div class="kpi-mid"><span id="gas-kpi-unusual" class="kpi-val">--</span></div>
+              <div class="kpi-foot">vs prior 30-day rolling baseline</div>
+            </article>
+          </div>
+
+          <div class="row-middle equal-stretch">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <div>
+                  <h2 class="card-h2">30-day spatial column map</h2>
+                  <p class="card-desc">Click anywhere on the map to place a custom circle &bull; Satellite / Street switcher</p>
+                </div>
+                <div class="head-badges">
+                  <span class="radar-pill"><span class="radar-dot"></span>Radar Sweep Active</span>
+                  <div class="mini-seg-tabs" role="tablist">
+                    <button class="mini-seg active" data-gas-base="sat">Satellite</button>
+                    <button class="mini-seg" data-gas-base="osm">Street</button>
+                  </div>
+                  <span class="muted-tag" id="gas-card-title">--</span>
+                </div>
+              </div>
+              <div id="gas-custom-bar" class="custom-circle-inline hidden">
+                <span class="custom-circle-lbl">Custom Circle:</span>
+                <input id="gas-custom-lat" type="number" step="0.0001" value="12.9716" class="pill-input num-sm" aria-label="Latitude" />
+                <input id="gas-custom-lon" type="number" step="0.0001" value="77.5946" class="pill-input num-sm" aria-label="Longitude" />
+                <label class="pill-range-wrap">
+                  <span>Radius <strong id="gas-custom-rad-val">10 km</strong></span>
+                  <input id="gas-custom-rad" type="range" min="3" max="35" step="1" value="10" />
+                </label>
+                <button id="gas-custom-btn" class="pill-btn primary">Scan Circle</button>
+              </div>
+              <div id="chart-gas-map" class="plotly-box gas-tall"></div>
+            </article>
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">12-month trend &amp; MAD anomalies</h2>
+                <span class="muted-tag" id="gas-ts-win-pill">--</span>
+              </div>
+              <div id="chart-gas-ts" class="plotly-box gas-tall"></div>
+            </article>
+          </div>
+
+          <article class="card flex-col">
+            <div class="card-head-row">
+              <h2 id="gas-unusual-summary" class="card-h2">Unusual days</h2>
+              <span class="muted-tag" id="gas-qa-short">Sentinel-5P OFFL L3</span>
+            </div>
+            <div id="gas-qa-note" class="sub-info-card mb-12"></div>
+            <div id="gas-unusual-table" class="table-scroll"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: METHANE DETECTION ==================== -->
+      <section id="view-methane" class="page-view hidden">
+        <header class="page-header">
+          <div>
+            <h1 class="page-title">Methane plume detection</h1>
+            <p class="header-sub">UNEP IMEO MARS-S2L (MARSS2L_20250326) &bull; CC BY-NC-SA 4.0</p>
+          </div>
+          <div class="header-controls">
+            <div class="mini-seg-tabs" role="tablist">
+              <button class="mini-seg active" data-methane-mode="verified">Verified</button>
+              <button class="mini-seg" data-methane-mode="upload">Upload</button>
+              <button class="mini-seg" data-methane-mode="recent">Recent</button>
+            </div>
+          </div>
+        </header>
+
+        <!-- Mode Controls Card -->
+        <article class="card">
+          <div id="methane-ctrl-verified" class="ctrl-row">
+            <div class="ctrl-field grow">
+              <label for="meth-verified-select">Benchmark Test Scene (3 Plume, 3 No-Plume)</label>
+              <select id="meth-verified-select" class="pill-select full"></select>
+            </div>
+            <button id="meth-verified-btn" class="pill-btn primary">Run MARS-S2L</button>
+          </div>
+
+          <div id="methane-ctrl-recent" class="ctrl-row hidden">
+            <div class="ctrl-field grow">
+              <label for="meth-rec-site">Industrial / Waste Site (COPERNICUS/S2 &amp; S5P)</label>
+              <select id="meth-rec-site" class="pill-select full"></select>
+            </div>
+            <div class="ctrl-field">
+              <label for="meth-rec-gas">Satellite Gas Layer</label>
+              <select id="meth-rec-gas" class="pill-select">
+                <option value="CH4" selected>CH4 (Methane XCH4)</option>
+                <option value="NO2">NO2 (Industrial Tracer)</option>
+                <option value="CO">CO (Combustion Tracer)</option>
+                <option value="SO2">SO2 (Fuel / Smelter)</option>
+              </select>
+            </div>
+            <div class="ctrl-field">
+              <label for="meth-rec-lookback">Lookback</label>
+              <select id="meth-rec-lookback" class="pill-select">
+                <option value="30">30d</option>
+                <option value="60">60d</option>
+                <option value="90" selected>90d</option>
+                <option value="180">180d</option>
+              </select>
+            </div>
+            <div class="ctrl-field">
+              <label for="meth-rec-cloud">Max Cloud: <strong id="meth-rec-cloud-val">25%</strong></label>
+              <input id="meth-rec-cloud" type="range" min="5" max="50" step="5" value="25" />
+            </div>
+            <button id="meth-recent-btn" class="pill-btn primary">Scan Gas Map + Plume AI</button>
+          </div>
+
+          <div id="methane-rec-custom" class="ctrl-row mt-12 hidden">
+            <div class="ctrl-field grow">
+              <label for="meth-rec-name">Custom Site Label</label>
+              <input id="meth-rec-name" type="text" value="Custom Target" class="pill-input full" />
+            </div>
+            <div class="ctrl-field">
+              <label for="meth-rec-lat">Latitude</label>
+              <input id="meth-rec-lat" type="number" step="0.0001" value="13.0772" class="pill-input" />
+            </div>
+            <div class="ctrl-field">
+              <label for="meth-rec-lon">Longitude</label>
+              <input id="meth-rec-lon" type="number" step="0.0001" value="77.7375" class="pill-input" />
+            </div>
+          </div>
+
+          <form id="methane-upload-form" class="view-stack hidden">
+            <div class="sub-info-card">
+              <strong>Required GeoTIFF Inputs:</strong>
+              Current &amp; Background (<code>.tif/.tiff</code>, 6 bands <code>B02,B03,B04,B08,B11,B12</code>, valid CRS) &bull;
+              Cloud Mask (1 band, <code>0=clear</code>) &bull; 10m Wind (m/s). Demo sets are in <code>demo_samples/</code>.
+            </div>
+            <div class="grid-2">
+              <div class="ctrl-field"><label for="up-cur">Current GeoTIFF (6 bands)</label><input id="up-cur" type="file" name="current" class="pill-file" /></div>
+              <div class="ctrl-field"><label for="up-bg">Background GeoTIFF (6 bands)</label><input id="up-bg" type="file" name="background" class="pill-file" /></div>
+              <div class="ctrl-field"><label for="up-cm">Cloud Mask GeoTIFF (1 band)</label><input id="up-cm" type="file" name="cloudmask" class="pill-file" /></div>
+              <div class="ctrl-field"><label for="up-gt">Ground Truth GeoTIFF (Optional)</label><input id="up-gt" type="file" name="ground_truth" class="pill-file" /></div>
+            </div>
+            <div class="ctrl-row">
+              <div class="ctrl-field"><label for="up-wu">Wind U (m/s)</label><input id="up-wu" type="number" step="0.1" value="0.0" class="pill-input" /></div>
+              <div class="ctrl-field"><label for="up-wv">Wind V (m/s)</label><input id="up-wv" type="number" step="0.1" value="0.0" class="pill-input" /></div>
+              <button type="submit" class="pill-btn primary">Validate &amp; Run MARS-S2L</button>
+            </div>
+          </form>
+
+          <p id="meth-scene-caption" class="header-sub mt-10"></p>
+        </article>
+
+        <div id="meth-loading" class="loading-bar hidden">
+          <span class="spinner"></span>
+          <span id="meth-loading-text">Running MARS-S2L inference...</span>
+        </div>
+        <div id="meth-error" class="alert-box error hidden"></div>
+        <div id="meth-verdict-banner" class="alert-box hidden"></div>
+
+        <!-- Industrial Satellite Gas Screening Map (Recent Mode) -->
+        <div id="meth-screening-section" class="view-stack hidden">
+          <div id="meth-scr-loading" class="loading-bar hidden">
+            <span class="spinner"></span>
+            <span>Loading Sentinel-5P satellite gas screening map &amp; high-emission check...</span>
+          </div>
+          <div id="meth-scr-banner" class="alert-box info"></div>
+          <div id="meth-cone-banner" class="alert-box info hidden"></div>
+          <div class="row-middle equal-stretch">
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <div>
+                  <h2 id="meth-scr-map-title" class="card-h2">Industrial gas &amp; high-emission satellite map</h2>
+                  <p class="card-desc">KDE-smoothed Sentinel-5P plume map (12 km) &amp; red MARS-S2L scan box (2&times;2 km) + downwind drift cone</p>
+                </div>
+                <div class="head-badges">
+                  <span class="radar-pill"><span class="radar-dot"></span>Radar Sweep Active</span>
+                  <div class="mini-seg-tabs" role="tablist" aria-label="Drift Cone">
+                    <button class="mini-seg" data-meth-cone="2">2h</button>
+                    <button class="mini-seg active" data-meth-cone="4">4h</button>
+                    <button class="mini-seg" data-meth-cone="6">6h</button>
+                  </div>
+                  <div class="mini-seg-tabs" role="tablist">
+                    <button class="mini-seg active" data-meth-base="sat">Satellite</button>
+                    <button class="mini-seg" data-meth-base="osm">Street</button>
+                  </div>
+                  <span id="meth-scr-date-pill" class="badge-pill neutral">--</span>
+                </div>
+              </div>
+              <div id="chart-meth-scr-map" class="plotly-box gas-tall"></div>
+            </article>
+            <article class="card flex-col">
+              <div class="card-head-row">
+                <h2 class="card-h2">Regional gas screening</h2>
+                <span id="meth-scr-gas-pill" class="badge-pill neutral">Sentinel-5P</span>
+              </div>
+              <div class="kpi-grid-2-stack">
+                <div class="mini-tile-flat">
+                  <span class="kpi-label">Latest Valid Reading</span>
+                  <strong id="meth-scr-latest" class="kpi-val sm">--</strong>
+                  <span id="meth-scr-latest-sub" class="kpi-foot">--</span>
+                </div>
+                <div class="mini-tile-flat">
+                  <span class="kpi-label">30d Spatial Peak (12 km)</span>
+                  <strong id="meth-scr-peak" class="kpi-val sm">--</strong>
+                  <span id="meth-scr-peak-sub" class="kpi-foot">--</span>
+                </div>
+                <div class="mini-tile-flat">
+                  <span class="kpi-label">Local Enhancement (&Delta;)</span>
+                  <strong id="meth-scr-delta" class="kpi-val sm">--</strong>
+                  <span class="kpi-foot">Peak minus 5th percentile</span>
+                </div>
+                <div class="mini-tile-flat">
+                  <span class="kpi-label">MAD Anomaly Z-Score</span>
+                  <strong id="meth-scr-z" class="kpi-val sm">--</strong>
+                  <span id="meth-scr-unusual" class="kpi-foot">--</span>
+                </div>
+              </div>
+              <div id="meth-scr-plume-box" class="plume-status-box pending">
+                <div class="plume-status-head">
+                  <span class="kpi-label">Point-Source Plume Verdict (MARS-S2L)</span>
+                  <span id="meth-scr-plume-badge" class="badge-pill neutral">Pending</span>
+                </div>
+                <div id="meth-scr-plume-text" class="plume-status-msg">Click "Scan Gas Map + Plume AI" to check whether a methane plume is present in the 2&times;2 km box.</div>
+              </div>
+              <div id="meth-scr-note" class="sub-info-card mt-auto"></div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Unified 6-Part Result Screen -->
+        <div id="meth-result" class="view-stack hidden">
+          <div id="meth-recent-meta" class="sub-info-card hidden"></div>
+
+          <div class="kpi-grid-5">
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Model Score</span><span class="badge-pill neutral">Cutoff 0.50</span></div>
+              <div class="kpi-mid"><span id="meth-kpi-score" class="kpi-val">--</span></div>
+              <div id="meth-res-sub" class="kpi-foot">--</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Plume Area</span><span id="meth-kpi-pixels" class="badge-pill neutral">--</span></div>
+              <div class="kpi-mid"><span id="meth-kpi-area" class="kpi-val sm">--</span></div>
+              <div class="kpi-foot">Connected components</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Processing Time</span><span id="meth-kpi-device" class="badge-pill neutral">--</span></div>
+              <div class="kpi-mid"><span id="meth-kpi-time" class="kpi-val">--</span></div>
+              <div class="kpi-foot">Isolated .venv_marss2l</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Clear Pixels</span><span id="meth-kpi-dim" class="badge-pill positive">--</span></div>
+              <div class="kpi-mid"><span id="meth-kpi-clear" class="kpi-val">--</span></div>
+              <div class="kpi-foot">Cloud mask == 0</div>
+            </article>
+            <article class="card kpi-card">
+              <div class="kpi-top"><span class="kpi-label">Ground-Truth IoU</span><span id="meth-kpi-gt" class="badge-pill neutral">--</span></div>
+              <div class="kpi-mid"><span id="meth-kpi-iou" class="kpi-val sm">--</span></div>
+              <div class="kpi-foot">
+                <label class="gt-chk" id="meth-gt-toggle-wrap">
+                  <input id="meth-gt-toggle" type="checkbox" checked />
+                  <span>Show GT Outline</span>
+                </label>
+              </div>
+            </article>
+          </div>
+
+          <div class="grid-2 equal-stretch">
+            <article class="card">
+              <div id="chart-meth-sat" class="plotly-box meth-tall"></div>
+            </article>
+            <article class="card">
+              <div id="chart-meth-mbmp" class="plotly-box meth-tall"></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: VAYUNETRA AI ASSISTANT ==================== -->
+      <section id="view-chat" class="page-view hidden">
+        <header class="page-header">
+          <div class="chat-title-lockup">
+            <div class="bot-avatar-frame md" aria-hidden="true">
+              <svg viewBox="0 0 120 112" class="bot-svg">
+                <ellipse cx="21" cy="50" rx="8" ry="13" fill="#aecae3"/>
+                <ellipse cx="91" cy="50" rx="8" ry="13" fill="#aecae3"/>
+                <rect x="21" y="23" width="70" height="53" rx="18" fill="#dcebff"/>
+                <rect x="29" y="33" width="54" height="33" rx="10" fill="#112d60"/>
+                <circle class="bot-eye" cx="43" cy="46" r="5" fill="#15e6d8"/>
+                <circle class="bot-eye" cx="69" cy="46" r="5" fill="#15e6d8"/>
+                <path d="M49 54 A7 6 0 0 0 63 54 Z" fill="#15e6d8"/>
+                <path d="M30 78 H82 C82 97 70 107 56 107 C42 107 30 97 30 78 Z" fill="#c9e0f5"/>
+                <circle cx="56" cy="90" r="8" fill="#112d60"/>
+                <rect x="17" y="81" width="13" height="25" rx="6.5" transform="rotate(20 23 93)" fill="#dcebff"/>
+                <rect x="82" y="81" width="13" height="25" rx="6.5" transform="rotate(-20 89 93)" fill="#dcebff"/>
+                <path d="M68 8 H108 Q114 8 114 14 V44 Q114 50 108 50 H102 L101 59 L92 50 H68 Q62 50 62 44 V14 Q62 8 68 8 Z" fill="#5cba74"/>
+                <rect x="70" y="17" width="35" height="4" rx="2" fill="#429457"/>
+                <rect x="70" y="26" width="35" height="4" rx="2" fill="#429457"/>
+                <rect x="70" y="35" width="25" height="4" rx="2" fill="#429457"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="page-title">VayuNetra AI assistant</h1>
+              <p class="header-sub">Powered by NVIDIA NIM &bull; Answers live air quality, weather, NO2/SO2/CO/CH4 gases, industrial leak screening &amp; app questions</p>
+            </div>
+          </div>
+          <div class="header-controls">
+            <span id="chat-key-badge" class="badge-pill neutral">Checking NVIDIA key...</span>
+            <button id="chat-clear-btn" class="pill-btn">Clear Chat</button>
+          </div>
+        </header>
+
+        <div id="chat-key-alert" class="alert-box warn hidden"></div>
+
+        <article class="card chat-card">
+          <div class="chat-prompts-row" id="chat-suggestions">
+            <button type="button" class="prompt-chip" data-chat-prompt="I am in Indiranagar — will the air quality and weather be good today?">Indiranagar AQI &amp; weather today?</button>
+            <button type="button" class="prompt-chip" data-chat-prompt="What is the amount of nitrogen dioxide (NO2) and sulfur dioxide (SO2) near Peenya?">NO2 &amp; SO2 near Peenya?</button>
+            <button type="button" class="prompt-chip" data-chat-prompt="Check if any industrial methane leaks or plumes are happening near Bommasandra.">Industrial methane leak check (Bommasandra)</button>
+            <button type="button" class="prompt-chip" data-chat-prompt="Which Bengaluru hotspots are worst right now and what is the best 3-hour outdoor window?">Worst hotspots &amp; best outdoor hours?</button>
+            <button type="button" class="prompt-chip" data-chat-prompt="Where is the best spot to plant trees in Bengaluru?">Best spot to plant trees?</button>
+          </div>
+
+          <div id="chat-main-messages" class="chat-messages"></div>
+
+          <div id="chat-main-loading" class="loading-bar hidden">
+            <span class="spinner"></span>
+            <span>Querying live OpenAQ, Open-Meteo &amp; Sentinel satellite data via NVIDIA NIM...</span>
+          </div>
+
+          <form id="chat-main-form" class="chat-input-row">
+            <input id="chat-main-input" type="text" class="pill-input full" placeholder="Ask about any Bengaluru area: AQI forecast, weather, NO2/SO2/CO/CH4 gases, or methane leaks..." autocomplete="off" />
+            <button type="submit" class="pill-btn primary">Ask AI</button>
+          </form>
+        </article>
+      </section>
+    </div>
+  </div>
+
+  <!-- Floating Robot Mascot Launcher & Drawer -->
+  <button id="chat-fab" class="chat-fab mascot-fab" type="button" aria-label="Open VayuNetra AI Chat" title="Ask VayuNetra AI">
+    <svg viewBox="0 0 120 112" class="bot-svg mascot-bob" aria-hidden="true">
+      <ellipse cx="21" cy="50" rx="8" ry="13" fill="#aecae3"/>
+      <ellipse cx="91" cy="50" rx="8" ry="13" fill="#aecae3"/>
+      <rect x="21" y="23" width="70" height="53" rx="18" fill="#dcebff"/>
+      <rect x="29" y="33" width="54" height="33" rx="10" fill="#112d60"/>
+      <circle class="bot-eye" cx="43" cy="46" r="5" fill="#15e6d8"/>
+      <circle class="bot-eye" cx="69" cy="46" r="5" fill="#15e6d8"/>
+      <path d="M49 54 A7 6 0 0 0 63 54 Z" fill="#15e6d8"/>
+      <path d="M30 78 H82 C82 97 70 107 56 107 C42 107 30 97 30 78 Z" fill="#c9e0f5"/>
+      <circle cx="56" cy="90" r="8" fill="#112d60"/>
+      <rect x="17" y="81" width="13" height="25" rx="6.5" transform="rotate(20 23 93)" fill="#dcebff"/>
+      <rect x="82" y="81" width="13" height="25" rx="6.5" transform="rotate(-20 89 93)" fill="#dcebff"/>
+      <path d="M68 8 H108 Q114 8 114 14 V44 Q114 50 108 50 H102 L101 59 L92 50 H68 Q62 50 62 44 V14 Q62 8 68 8 Z" fill="#5cba74"/>
+      <rect x="70" y="17" width="35" height="4" rx="2" fill="#429457"/>
+      <rect x="70" y="26" width="35" height="4" rx="2" fill="#429457"/>
+      <rect x="70" y="35" width="25" height="4" rx="2" fill="#429457"/>
+    </svg>
+  </button>
+
+  <aside id="chat-drawer" class="chat-drawer hidden" aria-label="Quick AI Assistant">
+    <div class="chat-drawer-head">
+      <div class="chat-title-lockup">
+        <div class="bot-avatar-frame sm" aria-hidden="true">
+          <svg viewBox="0 0 120 112" class="bot-svg">
+            <ellipse cx="21" cy="50" rx="8" ry="13" fill="#aecae3"/>
+            <ellipse cx="91" cy="50" rx="8" ry="13" fill="#aecae3"/>
+            <rect x="21" y="23" width="70" height="53" rx="18" fill="#dcebff"/>
+            <rect x="29" y="33" width="54" height="33" rx="10" fill="#112d60"/>
+            <circle cx="43" cy="46" r="5" fill="#15e6d8"/>
+            <circle cx="69" cy="46" r="5" fill="#15e6d8"/>
+            <path d="M49 54 A7 6 0 0 0 63 54 Z" fill="#15e6d8"/>
+            <path d="M30 78 H82 C82 97 70 107 56 107 C42 107 30 97 30 78 Z" fill="#c9e0f5"/>
+            <circle cx="56" cy="90" r="8" fill="#112d60"/>
+            <rect x="17" y="81" width="13" height="25" rx="6.5" transform="rotate(20 23 93)" fill="#dcebff"/>
+            <rect x="82" y="81" width="13" height="25" rx="6.5" transform="rotate(-20 89 93)" fill="#dcebff"/>
+            <path d="M68 8 H108 Q114 8 114 14 V44 Q114 50 108 50 H102 L101 59 L92 50 H68 Q62 50 62 44 V14 Q62 8 68 8 Z" fill="#5cba74"/>
+            <rect x="70" y="17" width="35" height="4" rx="2" fill="#429457"/>
+            <rect x="70" y="26" width="35" height="4" rx="2" fill="#429457"/>
+            <rect x="70" y="35" width="25" height="4" rx="2" fill="#429457"/>
+          </svg>
+        </div>
+        <div>
+          <strong>VayuNetra AI</strong>
+          <div class="card-desc">Nemotron 3.5 &bull; Active Area</div>
+        </div>
+      </div>
+      <div class="head-badges">
+        <button id="chat-drawer-expand" class="pill-btn" style="height:28px;padding:0 10px;font-size:12px;">Full View</button>
+        <button id="chat-drawer-close" class="icon-circle-btn" type="button" aria-label="Close">&times;</button>
+      </div>
+    </div>
+    <div id="chat-drawer-messages" class="chat-messages compact"></div>
+    <div id="chat-drawer-loading" class="loading-bar hidden" style="margin:0 12px 8px;">
+      <span class="spinner"></span>
+      <span>Checking live data...</span>
+    </div>
+    <form id="chat-drawer-form" class="chat-input-row drawer">
+      <input id="chat-drawer-input" type="text" class="pill-input full" placeholder="Ask about this area, weather, gases or leaks..." autocomplete="off" />
+      <button type="submit" class="pill-btn primary">Send</button>
+    </form>
+  </aside>
+
+  <script src="/static/app.js?v=18" defer></script>
+</body>
+</html>

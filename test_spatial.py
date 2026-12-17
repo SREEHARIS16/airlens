@@ -92,3 +92,56 @@ def test_compute_actionable_advisories():
     assert adv["worst_exposure_window"]["avg_pm25"] == pytest.approx(120.0)
     assert len(adv["diurnal_profile"]) == 24
     assert adv["peak_hours_ist"][0] == 23
+
+
+def test_downwind_cone_and_route_compare():
+    # Wind blowing FROM West (270 deg) at 10 km/h -> goes EAST (90 deg) from Silk Board (~Marathahalli/Whitefield)
+    cone = spatial.compute_downwind_cone(
+        origin_lat=12.96,
+        origin_lon=77.60,
+        origin_name="Test Hotspot",
+        wind_speed_kmh=10.0,
+        wind_from_deg=270.0,
+        hours_ahead=4.0,
+    )
+    assert cone["available"] is True
+    assert cone["toward_compass"] == "E"
+    assert cone["reach_km"] == 28.0  # capped at 28 km (40 km uncapped)
+    exposed_names = [e["neighbourhood"] for e in cone["exposed_neighbourhoods"]]
+    assert "Whitefield" in exposed_names
+
+    now_hr = pd.Timestamp.now(tz="UTC").floor("h")
+    fc_idx = pd.date_range(start=now_hr + pd.Timedelta(hours=1), periods=12, freq="1h", tz="UTC")
+    pm25_series = [15.0, 15.0, 15.0, 75.0, 75.0, 75.0, 40.0, 40.0, 40.0, 40.0, 40.0, 40.0]
+    fc = pd.DataFrame(
+        {
+            "pm25_q10": pm25_series,
+            "pm25_q50": pm25_series,
+            "pm25_q90": pm25_series,
+            "pm10_q10": [v * 2 for v in pm25_series],
+            "pm10_q50": [v * 2 for v in pm25_series],
+            "pm10_q90": [v * 2 for v in pm25_series],
+            "predicted_aqi": [60.0] * 12,
+        },
+        index=fc_idx,
+    )
+    snaps = [
+        {
+            "id": 1,
+            "name": "Central",
+            "latitude": 12.97,
+            "longitude": 77.65,
+            "curr_pm25": 45.0,
+            "curr_pm10": 90.0,
+            "avg24_pm25": 45.0,
+            "avg24_pm10": 90.0,
+            "aqi_info": {"aqi": 82, "category": "Satisfactory"},
+            "forecast_df": fc,
+        }
+    ]
+    comp = spatial.compare_neighbourhoods(["Indiranagar", "Whitefield", "Electronic City"], snaps)
+    assert len(comp) == 3
+    route = spatial.analyze_clean_air_route("Indiranagar", "Whitefield", snaps, n_waypoints=5)
+    assert route["distance_km"] > 5.0
+    assert len(route["waypoints"]) == 5
+    assert route["best_departure_window"]["avg_pm25"] == pytest.approx(15.0)

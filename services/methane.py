@@ -32,6 +32,7 @@ IST_TZ = ZoneInfo("Asia/Kolkata")
 
 RECENT_SCAN_SITES: Dict[str, Tuple[float, float]] = {
     "Bengaluru — Peenya Industrial Area": (13.0285, 77.5197),
+    "Bengaluru — Bommasandra Industrial Area": (12.8165, 77.6941),
     "Bengaluru — Bellandur / Mandur Waste Corridor": (13.0772, 77.7375),
     "Bengaluru — Mavallipura Landfill": (13.1538, 77.5236),
     "Bengaluru — Whitefield": (12.9698, 77.7500),

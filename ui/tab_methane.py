@@ -477,7 +477,7 @@ def _render_recent_mode() -> None:
         f"""
         <div class="sub-info-card" style="margin-bottom:12px;">
             <b>Acquisition Date:</b> {rmeta['acquisition_ist']} (<code>{rmeta['acquisition_utc'][:19]}Z</code>) •
-            <b>Image Age:</b> {rmeta['image_age']} (Archive Pass — Not Live)<br>
+            <b>Image Age:</b> {rmeta['image_age']}<br>
             <b>Target Scene:</b> <code>{rmeta['target_tile']}</code> ({rmeta['percentage_clear']:.1f}% clear) •
             <b>Background Pass:</b> {rmeta['background_date_utc']} (<code>{rmeta['background_tile']}</code>)<br>
             <b>10m Wind:</b> <code>U={rmeta['wind_u']:.2f} m/s, V={rmeta['wind_v']:.2f} m/s</code> ({rmeta['wind_source']})

@@ -3,7 +3,9 @@ torch==2.15.0
 pandas==3.1.2
 requests==2.34.2
 python-dotenv==1.2.4
-streamlit==1.68.0
+starlette==1.10.0
+uvicorn==0.57.0
+python-multipart==0.0.34
 plotly==7.2.0
 earthengine-api==1.7.57
 pytest==9.2.0

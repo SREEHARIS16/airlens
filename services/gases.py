@@ -243,20 +243,36 @@ def fetch_s5p_gas(
     z_thresh: float = 2.5,
     map_window_days: int = 30,
     force_refresh: bool = False,
+    custom_lat: Optional[float] = None,
+    custom_lon: Optional[float] = None,
+    custom_radius_km: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Fetch 12-month Sentinel-5P time series, valid-pixel coverage, spatial composite, and MAD anomalies."""
     if gas not in S5P_GASES:
         raise ValueError(f"Unsupported gas '{gas}'. Expected one of {list(S5P_GASES.keys())}.")
-    if preset_name not in GAS_PRESETS:
-        raise ValueError(f"Unknown preset '{preset_name}'. Expected one of {list(GAS_PRESETS.keys())}.")
+
+    if custom_lat is not None and custom_lon is not None:
+        lat = float(custom_lat)
+        lon = float(custom_lon)
+        if not (-85.0 <= lat <= 85.0) or not (-180.0 <= lon <= 180.0):
+            raise ValueError(f"Custom coordinates out of range: lat={lat}, lon={lon}.")
+        rad_km = 10.0 if custom_radius_km is None else float(custom_radius_km)
+        if not (2.0 <= rad_km <= 50.0):
+            raise ValueError(f"Custom radius must be between 2 and 50 km (got {rad_km}).")
+        radius_m = int(round(rad_km * 1000.0))
+        preset_name = f"Custom Circle ({lat:.4f}, {lon:.4f} • {rad_km:.0f}km)"
+        slug = f"custom_{lat:.4f}_{lon:.4f}_{radius_m}"
+    else:
+        if preset_name not in GAS_PRESETS:
+            raise ValueError(f"Unknown preset '{preset_name}'. Expected one of {list(GAS_PRESETS.keys())}.")
+        lat, lon, radius_m = GAS_PRESETS[preset_name]
+        slug = preset_name.lower().replace(" ", "_").replace("(", "").replace(")", "")
 
     cfg = S5P_GASES[gas]
-    lat, lon, radius_m = GAS_PRESETS[preset_name]
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    slug = preset_name.lower().replace(" ", "_").replace("(", "").replace(")", "")
-    meta_path = CACHE_DIR / f"s5p_{gas.lower()}_{slug}_{months}m.json"
-    map_png_path = CACHE_DIR / f"s5p_{gas.lower()}_{slug}_map.png"
+    meta_path = CACHE_DIR / f"s5p_{gas.lower()}_{slug}_{months}m_v3.json"
+    map_png_path = CACHE_DIR / f"s5p_{gas.lower()}_{slug}_map_v3.png"
 
     if not force_refresh and meta_path.exists() and map_png_path.exists():
         try:
@@ -335,24 +351,58 @@ def fetch_s5p_gas(
         .getInfo()
     )
 
-    west, south, east, north = _bbox_for_point(lat, lon, half_km=40.0)
+    rad_km_val = radius_m / 1000.0
+    half_km = max(rad_km_val * 1.35, rad_km_val + 3.0)
+    west, south, east, north = _bbox_for_point(lat, lon, half_km=half_km)
     map_region = ee.Geometry.Rectangle([west, south, east, north])
 
-    # Auto-adjust visualization stretch softly if real values sit above vis_max while keeping anchored bounds
-    valid_vals = df_display["val"].dropna()
+    # Locally stretch map colors (p05..p98) strictly inside the selected ROI circle
     vis_min = float(cfg["vis_min"])
     vis_max = float(cfg["vis_max"])
-    if not valid_vals.empty:
-        q98 = float(np.nanpercentile(valid_vals, 98))
-        if q98 > vis_max:
-            vis_max = q98
+    try:
+        pcts = composite.reduceRegion(
+            reducer=ee.Reducer.percentile([5, 98]),
+            geometry=roi,
+            scale=1500,
+            bestEffort=True,
+            maxPixels=1_000_000,
+        ).getInfo()
+        p5 = pcts.get(f"{cfg['band']}_p5")
+        p98 = pcts.get(f"{cfg['band']}_p98")
+        if p5 is not None and p98 is not None and float(p98) > float(p5):
+            vis_min = float(p5)
+            vis_max = float(p98)
+    except Exception:
+        pass
+
+    peak_lat: Optional[float] = None
+    peak_lon: Optional[float] = None
+    map_max_val: Optional[float] = None
+    try:
+        peak_stats = (
+            composite.addBands(ee.Image.pixelLonLat())
+            .reduceRegion(
+                reducer=ee.Reducer.max(3),
+                geometry=roi,
+                scale=1500,
+                bestEffort=True,
+                maxPixels=1_000_000,
+            )
+            .getInfo()
+        )
+        if peak_stats.get("max") is not None:
+            map_max_val = float(peak_stats["max"])
+            peak_lon = float(peak_stats["max1"])
+            peak_lat = float(peak_stats["max2"])
+    except Exception:
+        pass
 
     thumb_url = composite.clip(map_region).getThumbURL(
         {
             "min": vis_min,
             "max": vis_max,
             "palette": cfg["palette"],
-            "dimensions": 700,
+            "dimensions": 720,
             "region": map_region,
             "format": "png",
         }
@@ -412,6 +462,9 @@ def fetch_s5p_gas(
         "map_window_start": map_start.strftime("%Y-%m-%d"),
         "map_window_end": end_day_utc.strftime("%Y-%m-%d"),
         "map_mean_val": roi_map_stats.get(cfg["band"]),
+        "map_max_val": map_max_val,
+        "peak_lat": peak_lat,
+        "peak_lon": peak_lon,
         "map_valid_coverage_pct": float(roi_map_stats.get("cov") or 0.0) * 100.0,
         "latest_valid_date": None
         if latest_valid_row is None
@@ -431,5 +484,222 @@ def fetch_s5p_gas(
         "fetched_at_utc": datetime.now(UTC_TZ).isoformat(),
     }
 
+    meta_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    return result
+
+
+def fetch_s5p_point_map(
+    lat: float,
+    lon: float,
+    site_name: str = "Industrial Zone",
+    gas: str = "CH4",
+    radius_m: int = 12000,
+    lookback_days: int = 75,
+    map_window_days: int = 30,
+    force_refresh: bool = False,
+) -> Dict[str, Any]:
+    """Fetch fast Sentinel-5P satellite-map composite + MAD emission screening for any (lat, lon) site."""
+    if gas not in S5P_GASES:
+        raise ValueError(f"Unsupported gas '{gas}'. Expected one of {list(S5P_GASES.keys())}.")
+
+    cfg = S5P_GASES[gas]
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    safe_site = (
+        site_name.lower()
+        .replace(" ", "_")
+        .replace("—", "")
+        .replace("/", "_")
+        .replace("(", "")
+        .replace(")", "")
+    )
+    slug = f"{safe_site}_{lat:.4f}_{lon:.4f}_{radius_m}"
+    meta_path = CACHE_DIR / f"s5p_site_{gas.lower()}_{slug}.json"
+    map_png_path = CACHE_DIR / f"s5p_site_{gas.lower()}_{slug}.png"
+
+    if not force_refresh and meta_path.exists() and map_png_path.exists():
+        try:
+            cached = json.loads(meta_path.read_text(encoding="utf-8"))
+            cached_ts = datetime.fromisoformat(cached["fetched_at_utc"])
+            if datetime.now(UTC_TZ) - cached_ts < timedelta(hours=6):
+                cached["map_image_path"] = str(map_png_path)
+                return cached
+        except Exception:
+            pass
+
+    init_earth_engine()
+    roi = ee.Geometry.Point([lon, lat]).buffer(radius_m)
+    col = ee.ImageCollection(cfg["collection"]).select(cfg["band"])
+
+    now_utc = datetime.now(UTC_TZ)
+    search_start = (now_utc - timedelta(days=45)).strftime("%Y-%m-%d")
+    search_end = (now_utc + timedelta(days=2)).strftime("%Y-%m-%d")
+    latest_ms = (
+        col.filterDate(search_start, search_end)
+        .aggregate_max("system:time_start")
+        .getInfo()
+    )
+    if latest_ms is None:
+        raise GasDataError(
+            f"No recent {gas} observations found in {cfg['collection']} near {site_name}."
+        )
+
+    latest_dt_utc = datetime.fromtimestamp(float(latest_ms) / 1000.0, tz=UTC_TZ)
+    end_day_utc = datetime(latest_dt_utc.year, latest_dt_utc.month, latest_dt_utc.day, tzinfo=UTC_TZ)
+    start_day_utc = end_day_utc - timedelta(days=lookback_days - 1)
+
+    rows = _fetch_daily_series_chunk(
+        col=col,
+        band=cfg["band"],
+        roi=roi,
+        start_date=start_day_utc,
+        num_days=lookback_days,
+    )
+    df_all = pd.DataFrame(rows)
+    df_all["date"] = pd.to_datetime(df_all["date"])
+    df_all["val"] = pd.to_numeric(df_all["val"], errors="coerce")
+    df_all["coverage_pct"] = pd.to_numeric(df_all["cov"], errors="coerce").fillna(0.0) * 100.0
+    df_all = compute_mad_anomalies(
+        df_all[["date", "val", "coverage_pct"]],
+        window_days=30,
+        z_thresh=2.0,
+    )
+
+    map_start = end_day_utc - timedelta(days=map_window_days - 1)
+    map_end_excl = end_day_utc + timedelta(days=1)
+    composite = col.filterDate(
+        map_start.strftime("%Y-%m-%d"), map_end_excl.strftime("%Y-%m-%d")
+    ).mean()
+    cov_composite = composite.mask().unmask(0).rename("cov")
+    roi_map_stats = (
+        composite.addBands(cov_composite)
+        .reduceRegion(
+            reducer=ee.Reducer.mean(),
+            geometry=roi,
+            scale=1200,
+            bestEffort=True,
+            maxPixels=1_000_000,
+        )
+        .getInfo()
+    )
+
+    half_km = max(14.0, (radius_m / 1000.0) * 1.55)
+    west, south, east, north = _bbox_for_point(lat, lon, half_km=half_km)
+    map_region = ee.Geometry.Rectangle([west, south, east, north])
+
+    vis_min = float(cfg["vis_min"])
+    vis_max = float(cfg["vis_max"])
+    try:
+        pcts = composite.reduceRegion(
+            reducer=ee.Reducer.percentile([5, 98]),
+            geometry=roi,
+            scale=1200,
+            bestEffort=True,
+            maxPixels=1_000_000,
+        ).getInfo()
+        p5 = pcts.get(f"{cfg['band']}_p5")
+        p98 = pcts.get(f"{cfg['band']}_p98")
+        if p5 is not None and p98 is not None and float(p98) > float(p5):
+            vis_min = float(p5)
+            vis_max = float(p98)
+    except Exception:
+        pass
+
+    peak_lat: Optional[float] = None
+    peak_lon: Optional[float] = None
+    map_max_val: Optional[float] = None
+    try:
+        peak_stats = (
+            composite.addBands(ee.Image.pixelLonLat())
+            .reduceRegion(
+                reducer=ee.Reducer.max(3),
+                geometry=roi,
+                scale=1200,
+                bestEffort=True,
+                maxPixels=1_000_000,
+            )
+            .getInfo()
+        )
+        if peak_stats.get("max") is not None:
+            map_max_val = float(peak_stats["max"])
+            peak_lon = float(peak_stats["max1"])
+            peak_lat = float(peak_stats["max2"])
+    except Exception:
+        pass
+
+    thumb_url = composite.clip(map_region).getThumbURL(
+        {
+            "min": vis_min,
+            "max": vis_max,
+            "palette": cfg["palette"],
+            "dimensions": 720,
+            "region": map_region,
+            "format": "png",
+        }
+    )
+    resp = requests.get(thumb_url, timeout=60)
+    resp.raise_for_status()
+    map_png_path.write_bytes(resp.content)
+
+    valid_rows = df_all[df_all["val"].notna()]
+    latest_valid = valid_rows.iloc[-1] if not valid_rows.empty else None
+    recent_unusual_count = int(df_all.tail(map_window_days)["is_unusual"].sum())
+    latest_z = (
+        None
+        if latest_valid is None or pd.isna(latest_valid["mad_z_score"])
+        else float(latest_valid["mad_z_score"])
+    )
+    enhancement = (
+        None
+        if map_max_val is None
+        else float(map_max_val) - float(vis_min)
+    )
+
+    is_elevated = bool(
+        (latest_z is not None and latest_z >= 2.0)
+        or (gas == "CH4" and enhancement is not None and enhancement >= 45.0)
+        or (recent_unusual_count >= 2)
+    )
+    screening_status = (
+        f"Elevated {gas} column signal — verify site"
+        if is_elevated
+        else f"Normal regional {gas} column (no strong S5P anomaly)"
+    )
+
+    result: Dict[str, Any] = {
+        "gas": gas,
+        "name": cfg["name"],
+        "collection": cfg["collection"],
+        "band": cfg["band"],
+        "unit": cfg["unit"],
+        "qa_note": cfg["qa_note"],
+        "disclaimer": GASES_DISCLAIMER,
+        "preset_name": site_name,
+        "center_lat": float(lat),
+        "center_lon": float(lon),
+        "radius_km": radius_m / 1000.0,
+        "bbox": [west, south, east, north],
+        "vis_min": vis_min,
+        "vis_max": vis_max,
+        "palette": cfg["palette"],
+        "latest_observation_date": end_day_utc.strftime("%Y-%m-%d"),
+        "map_window_start": map_start.strftime("%Y-%m-%d"),
+        "map_window_end": end_day_utc.strftime("%Y-%m-%d"),
+        "map_mean_val": roi_map_stats.get(cfg["band"]),
+        "map_max_val": map_max_val,
+        "peak_lat": peak_lat,
+        "peak_lon": peak_lon,
+        "enhancement_over_p05": enhancement,
+        "map_valid_coverage_pct": float(roi_map_stats.get("cov") or 0.0) * 100.0,
+        "latest_valid_date": None
+        if latest_valid is None
+        else latest_valid["date"].strftime("%Y-%m-%d"),
+        "latest_valid_val": None if latest_valid is None else float(latest_valid["val"]),
+        "latest_mad_z": latest_z,
+        "recent_unusual_days": recent_unusual_count,
+        "is_elevated": is_elevated,
+        "screening_status": screening_status,
+        "map_image_path": str(map_png_path),
+        "fetched_at_utc": datetime.now(UTC_TZ).isoformat(),
+    }
     meta_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
     return result
