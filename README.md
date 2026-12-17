@@ -1,15 +1,34 @@
 # VayuNetra — Hyperlocal Air Quality, Satellite & Urban Cooling Platform
 
+[![Team 14](https://img.shields.io/badge/Team%2014-Victor%20Von%20Doom-7c3aed)](#team-details)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Tests](https://img.shields.io/badge/Pytest-74%20Passed-16a34a)](#10-run--verify)
+[![Tests](https://img.shields.io/badge/Pytest-74%20Passed-16a34a)](#11-usage-instructions)
 [![Dashboard](https://img.shields.io/badge/UI-Starlette%20%2B%20Plotly-0284c7)](#4-dashboard-modules)
-[![License Data](https://img.shields.io/badge/MARS--S2L-CC%20BY--NC--SA%204.0-64748b)](#11-data--model-credits)
+[![License Data](https://img.shields.io/badge/MARS--S2L-CC%20BY--NC--SA%204.0-64748b)](#12-data--model-credits)
+
+---
+
+## Team Details
+
+| Field | Details |
+| :--- | :--- |
+| **Team Number** | **14** |
+| **Team Name** | **Victor Von Doom** |
+| **Team Members** | **S Mehanath**, **Sreehari S**, **Tom Boby Alex**, **Nanda Krishnan** |
+| **Track / Theme** | **HYPERLOCAL AIR QUALITY MONITORING, PREDICTION AND EARLY WARNING** |
+| **GitHub Repository** | [https://github.com/SREEHARIS16/airlens](https://github.com/SREEHARIS16/airlens) |
+
+---
+
+## Project Overview and Description
 
 ### Problem Statement — **HYPERLOCAL AIR QUALITY MONITORING, PREDICTION AND EARLY WARNING**
 
 Air pollution can vary sharply across neighbourhoods, busy roads, construction zones, and residential areas, yet official monitoring stations remain sparse—leaving communities blind to localized spikes and upcoming shifts. Understanding both current micro-level conditions and near-term trends is critical for helping residents and city planners take timely protective action before air quality deteriorates.
 
-### Solution — What We Implemented in VayuNetra
+**VayuNetra** bridges sparse ground monitoring stations using spatial interpolation, local probabilistic 48-hour AI forecasting, meteorological dispersion modeling, multi-satellite Earth observation, urban cooling optimization, and a tool-grounded AI assistant served in a single dashboard (`http://localhost:8501`).
+
+### Key Functionalities
 
 1. **Hyperlocal Estimation & Hotspot Intelligence (`spatial.py`):** Estimates current and 48-hour PM2.5, PM10, and PM-based AQI across unmonitored Bengaluru neighbourhoods (*Indiranagar, Koramangala, Whitefield, Electronic City, HSR Layout, Malleswaram, Yelahanka*, or custom coordinates) via Inverse Distance Weighting (IDW), complete with nearest-monitor distance confidence badges, city-wide hotspot leaderboard, and monitoring blind-spot detection.
 2. **48-Hour Predictive Modeling & Downwind Dispersion (`predict.py`, `evaluate.py`, `weather.py`):** Runs local pretrained **Chronos-Bolt** (`0.1 / 0.5 / 0.9` quantiles) to forecast 48-hour PM2.5/PM10 and CPCB AQI, overlays **Open-Meteo** wind vectors, stagnation risk, and interactive `2–6h` downwind dispersion cones, and compares route exposure across travel corridors.
@@ -30,7 +49,7 @@ Air pollution can vary sharply across neighbourhoods, busy roads, construction z
 
 ## Table of Contents
 
-1. [End-to-End System Architecture](#1-end-to-end-system-architecture)
+1. [End-to-End System Architecture & Step-by-Step Workflow](#1-end-to-end-system-architecture--step-by-step-workflow)
 2. [Product Walkthrough Demo](#2-product-walkthrough-demo)
 3. [Measured Evaluation Results](#3-measured-evaluation-results)
 4. [Dashboard Modules](#4-dashboard-modules)
@@ -39,16 +58,24 @@ Air pollution can vary sharply across neighbourhoods, busy roads, construction z
 7. [Area Comfort Score & Urban Cooling Sites Planner](#7-area-comfort-score--urban-cooling-sites-planner)
 8. [VayuNetra AI Assistant (NVIDIA NIM Cloud)](#8-vayunetra-ai-assistant-nvidia-nim-cloud)
 9. [Project Structure](#9-project-structure)
-10. [Setup, Run & Verify](#10-setup-run--verify)
-11. [Data & Model Credits](#11-data--model-credits)
+10. [Setup and Installation Instructions](#10-setup-and-installation-instructions)
+11. [Usage Instructions](#11-usage-instructions)
+12. [Data & Model Credits](#12-data--model-credits)
 
 ---
 
-## 1. End-to-End System Architecture
+## 1. End-to-End System Architecture & Step-by-Step Workflow
 
 ![VayuNetra: From Data to Action — Illustrated System Explanation](./docs/images/system-overview.jpg)
 
-VayuNetra integrates **OpenAQ v3** ground monitoring, local **Amazon Chronos-Bolt** forecasting, **Google Earth Engine** (Sentinel-2, Sentinel-5P, Landsat 8/9 & Dynamic World), **Open-Meteo** meteorology, local **UNEP IMEO MARS-S2L** methane segmentation, **OpenStreetMap Overpass + WorldPop**, and a cloud **NVIDIA NIM** assistant into one Starlette/Plotly dashboard (`http://localhost:8501`). All timestamps are stored in **UTC** and displayed in **Asia/Kolkata (IST)**.
+### Step-by-Step Project Procedure / Workflow
+
+1. **Step 1 — Ground & Weather Ingestion:** Discover active Bengaluru OpenAQ v3 monitors (`fetch.py`), clean 30 days of UTC hourly PM2.5/PM10 readings (interpolating only gaps `<= 3h`), and fetch aligned hourly + 48-hour meteorological forecasts from Open-Meteo (`weather.py`).
+2. **Step 2 — Probabilistic 48-Hour Forecasting & Evaluation:** Run local **Amazon Chronos-Bolt** (`./chronos-bolt-small`) to generate `q10 / q50 / q90` PM2.5 & PM10 predictions (`predict.py`), evaluate against a Same-Hour-Yesterday persistence baseline without future leakage (`evaluate.py`), and map 24h rolling averages (`>= 16/24` valid hours) to **CPCB India AQI**.
+3. **Step 3 — Hyperlocal IDW Estimation, Cones & Corridor Routing:** Interpolate real-time and 48h predicted PM across unmonitored neighbourhoods (`spatial.py`), rank active hotspots and monitoring blind spots, draw `2–6h` wind drift dispersion cones, and compare multi-stop commute routes.
+4. **Step 4 — Spaceborne Satellite & Plume Analytics:** Query Google Earth Engine for Sentinel-2 L2A imagery (`services/earth_engine.py`), Sentinel-5P `NO2/CO/SO2/CH4` 12-month history & Median/MAD anomalies (`services/gases.py`), and run **UNEP IMEO MARS-S2L** methane plume segmentation (`services/methane.py`).
+5. **Step 5 — Urban Heat & Area Comfort Zoning:** Combine Landsat 8/9 `ST_B10` surface heat (`50%`), Hyperlocal PM (`30%`), and Sentinel-5P `NO2/CO` (`20%`) across 16 Bengaluru zones, while screening bare/grass/shrub parcels via Dynamic World, OpenStreetMap Overpass, and WorldPop 500m exposure (`services/cooling.py`).
+6. **Step 6 — Interactive Visualization & Grounded AI Assistant:** Serve all maps, charts, early warnings, cleanest 3-hour outdoor windows, and the tool-calling **NVIDIA NIM** AI Assistant through the Starlette/Plotly dashboard (`app.py`).
 
 ---
 
@@ -167,10 +194,18 @@ vayunetra/
 
 ---
 
-## 10. Setup, Run & Verify
+## 10. Setup and Installation Instructions
 
-### 1. Environment Variables
-Copy `.env.example` to `.env` (already listed in `.gitignore`):
+### 1. Clone & Configure Environment Variables
+Clone the repository and copy `.env.example` to `.env` (`.env` is gitignored):
+
+```powershell
+git clone https://github.com/SREEHARIS16/airlens.git
+cd airlens
+Copy-Item .env.example .env
+```
+
+Fill `.env` with your credentials:
 
 ```env
 OPENAQ_API_KEY=your_openaq_v3_api_key_here
@@ -204,23 +239,33 @@ Local model weights *(not committed to Git due to file size)*:
 - **Chronos-Bolt**: Place `amazon/chronos-bolt-small` (`config.json`, `model.safetensors`) inside `./chronos-bolt-small/`.
 - **MARS-S2L**: Place `MARSS2L_20250326` (`best_epoch`, `config_experiment.json`) inside `./MARS-S2L/trained_models/MARSS2L_20250326/` (from Hugging Face `UNEP-IMEO/MARS-S2L`).
 
-### 3. Run Tests & Start Server
+## 11. Usage Instructions
 
-Run the full automated test suite (`74` tests):
+### Run Automated Tests (`74` checks)
 
 ```powershell
 .\.venv\Scripts\pytest.exe -v
 ```
 
-Launch the VayuNetra dashboard (`http://localhost:8501`):
+### Start & Use the Application
 
 ```powershell
 .\.venv\Scripts\python.exe app.py
 ```
 
+Open **[http://localhost:8501](http://localhost:8501)** in your browser and explore each module from the left navigation rail:
+1. **Air Quality:** Pick a Bengaluru OpenAQ station (or click **Refresh**) to inspect CPCB PM-based AQI, 7-day completeness %, 48h Chronos-Bolt forecast quantiles (`48h` / `7d` history), health warnings, and rolling MAE backtest results.
+2. **Hyperlocal Map:** Select an unmonitored neighbourhood or enter custom coordinates to inspect IDW estimates, sensor distance confidence, ranked hotspots, blind spots, `2–6h` downwind dispersion cones, and **Clean-Air Route Comparison**.
+3. **Weather & Plan:** Check stagnation/dispersion risk, the cleanest 3-hour outdoor window, hours to avoid, and the 30-day hourly rush-hour profile.
+4. **Satellite View:** Select a Bengaluru preset, set max cloud cover (`%`), and click **Load Scene** for the latest Sentinel-2 L2A true-color pass.
+5. **Cooling Sites:** Click **Find Top 10 Sites** to view the 16-zone **Area Comfort Score** map; click any zone polygon to inspect its `Heat / Air / Gases` breakdown and filter nearby cooling patches (`>= 0.5 ha`).
+6. **Trace Gases:** Choose `NO2`, `CO`, `SO2`, or `CH4`, pick a preset or click directly on the map (`3–35 km` circle), and click **Run Analysis** for 30-day spatial maps and 12-month MAD anomaly charts.
+7. **Methane Plumes:** Run **Verified** test scenes (`demo_samples/`), upload your own GeoTIFF triplets in **Upload** mode, or screen industrial sites in **Recent** mode.
+8. **AI Assistant:** Open the **AI Assistant** tab (or bottom-right robot launcher) to ask natural-language questions answered via live OpenAQ, Open-Meteo, Sentinel-5P, MARS-S2L, and Cooling tools.
+
 ---
 
-## 11. Data & Model Credits
+## 12. Data & Model Credits
 
 - **OpenAQ v3** — Ground PM2.5 & PM10 monitoring stations
 - **Copernicus Sentinel-2 & Sentinel-5P** via **Google Earth Engine**
